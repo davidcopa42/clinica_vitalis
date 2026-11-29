@@ -1,0 +1,8 @@
+# Copiá este archivo como android/key.properties y completá los datos reales.
+# android/key.properties NO se sube al repositorio (ver android/.gitignore).
+# Guía completa: docs/publicacion.md
+storePassword=CONTRASENA_DEL_ALMACEN
+keyPassword=CONTRASENA_DE_LA_CLAVE
+keyAlias=clinica_vitalis
+# Ruta al archivo .jks, relativa a android/app/ o absoluta.
+storeFile=C:/Users/TU_USUARIO/claves/clinica_vitalis_release.jks

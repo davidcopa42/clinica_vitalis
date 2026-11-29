@@ -143,6 +143,9 @@ dart run flutter_launcher_icons   # regenera los íconos de la app
 Antes de entregar, `dart format .`, `flutter analyze` y `flutter test` deben
 terminar sin cambios, sin problemas y con todos los tests en verde.
 
+Para generar una versión de release firmada y registrar las pruebas en un
+teléfono real, ver [docs/publicacion.md](docs/publicacion.md).
+
 ## Tests
 
 `test/` refleja la estructura de `lib/`:
