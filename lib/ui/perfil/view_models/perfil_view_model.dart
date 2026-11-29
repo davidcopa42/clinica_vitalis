@@ -98,7 +98,7 @@ class PerfilViewModel extends ChangeNotifier {
 
   /// Guarda el perfil actualizado en el documento [uid] y lo vuelve a cargar.
   Future<void> actualizarPerfil(String uid, Paciente actualizado) async {
-    await _perfilRepo.guardarPerfil(uid, actualizado.toMap());
+    await _perfilRepo.guardarPerfil(uid, actualizado);
     await cargarPerfil(uid);
   }
 

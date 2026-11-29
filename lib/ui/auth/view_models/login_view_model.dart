@@ -71,7 +71,7 @@ class LoginViewModel extends ChangeNotifier {
           telefono: usuario.telefono ?? '',
           obraSocial: '',
         );
-        await _perfilRepo.guardarPerfil(usuario.uid, pacienteNuevo.toMap());
+        await _perfilRepo.guardarPerfil(usuario.uid, pacienteNuevo);
       } else {
         _esNuevoUsuario = false;
       }

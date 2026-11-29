@@ -26,10 +26,7 @@ class PerfilRepositoryFalso implements PerfilRepository {
       await obtenerPerfil(uid) != null;
 
   @override
-  Future<void> guardarPerfil(
-    String uid,
-    Map<String, dynamic> datosPerfil,
-  ) async {}
+  Future<void> guardarPerfil(String uid, Paciente paciente) async {}
 }
 
 class HistoriaClinicaRepositoryFalso implements HistoriaClinicaRepository {

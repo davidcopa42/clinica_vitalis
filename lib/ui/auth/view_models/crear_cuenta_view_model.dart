@@ -50,7 +50,7 @@ class CrearCuentaViewModel extends ChangeNotifier {
           numeroAfiliado: '',
           fotoUrl: '',
         );
-        await _perfilRepo.guardarPerfil(uid, pacienteNuevo.toMap());
+        await _perfilRepo.guardarPerfil(uid, pacienteNuevo);
 
         await _authRepo.enviarVerificacion();
       }

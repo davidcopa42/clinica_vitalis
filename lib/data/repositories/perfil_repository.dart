@@ -9,6 +9,6 @@ abstract class PerfilRepository {
   /// Perfil del paciente como [Paciente], o null si no existe.
   Future<Paciente?> obtenerPerfil(String uid);
 
-  /// Guarda (combinando con lo existente) los datos del perfil.
-  Future<void> guardarPerfil(String uid, Map<String, dynamic> datosPerfil);
+  /// Guarda [paciente] en el perfil [uid], combinando con lo que ya había.
+  Future<void> guardarPerfil(String uid, Paciente paciente);
 }

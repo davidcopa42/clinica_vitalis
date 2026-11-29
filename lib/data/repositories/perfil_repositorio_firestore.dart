@@ -29,8 +29,7 @@ class PerfilRepositorioFirestore implements PerfilRepository {
   }
 
   @override
-  Future<void> guardarPerfil(
-      String uid, Map<String, dynamic> datosPerfil) async {
-    await _perfilService.guardarPerfil(uid, datosPerfil);
+  Future<void> guardarPerfil(String uid, Paciente paciente) async {
+    await _perfilService.guardarPerfil(uid, paciente.toMap());
   }
 }

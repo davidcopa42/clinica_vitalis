@@ -1,5 +1,6 @@
 import 'package:clinica_vitalis/data/repositories/perfil_repositorio_firestore.dart';
 import 'package:clinica_vitalis/data/services/perfil_service.dart';
+import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Servicio de perfil falso que guarda los documentos en memoria.
@@ -93,11 +94,37 @@ void main() {
     });
   });
 
-  test('guardarPerfil combina con lo existente', () async {
-    servicio.documentos['uid-1'] = {'nombre': 'Ana', 'dni': '1'};
+  group('guardarPerfil', () {
+    const paciente = Paciente(
+      uid: 'uid-1',
+      nombre: 'Ana',
+      apellido: 'López',
+      correo: 'ana@test.com',
+      dni: '2',
+    );
 
-    await repositorio.guardarPerfil('uid-1', {'dni': '2'});
+    test('guarda el paciente convertido con toMap', () async {
+      await repositorio.guardarPerfil('uid-1', paciente);
 
-    expect(servicio.documentos['uid-1'], {'nombre': 'Ana', 'dni': '2'});
+      expect(servicio.documentos['uid-1'], paciente.toMap());
+    });
+
+    test('combina con lo existente sin borrar otros campos', () async {
+      servicio.documentos['uid-1'] = {'dni': '1', 'campoViejo': 'x'};
+
+      await repositorio.guardarPerfil('uid-1', paciente);
+
+      expect(servicio.documentos['uid-1']!['dni'], '2');
+      expect(servicio.documentos['uid-1']!['campoViejo'], 'x');
+    });
+
+    test('usa el uid recibido aunque el paciente tenga otro', () async {
+      await repositorio.guardarPerfil(
+        'uid-documento',
+        paciente.copyWith(uid: 'otro-uid'),
+      );
+
+      expect(servicio.documentos.keys, ['uid-documento']);
+    });
   });
 }
