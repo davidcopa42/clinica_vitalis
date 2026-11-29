@@ -2,8 +2,9 @@ import '../../domain/models/paciente.dart';
 
 /// Contrato para leer y guardar el perfil del paciente.
 abstract class PerfilRepository {
-  /// Datos crudos del perfil, o null si no existe.
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid);
+  /// Si el paciente [uid] ya tiene perfil guardado. Un documento vacío
+  /// cuenta como que no existe.
+  Future<bool> existePerfil(String uid);
 
   /// Perfil del paciente como [Paciente], o null si no existe.
   Future<Paciente?> obtenerPerfil(String uid);

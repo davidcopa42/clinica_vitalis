@@ -63,9 +63,8 @@ class FakePerfilRepository implements PerfilRepository {
   FakePerfilRepository({this.datosPerfilSimulados});
 
   @override
-  Future<Map<String, dynamic>> cargarPerfilUsuario(String uid) async {
-    return datosPerfilSimulados ?? {};
-  }
+  Future<bool> existePerfil(String uid) async =>
+      await obtenerPerfil(uid) != null;
 
   @override
   Future<void> guardarPerfil(

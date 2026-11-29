@@ -63,14 +63,15 @@ class FakeAuthRepository implements AuthRepository {
 
 /// Repositorio de perfil falso para el primer ingreso con Google.
 class FakePerfilRepository implements PerfilRepository {
-  Map<String, dynamic>? perfilExistente;
+  /// Lo que responde [existePerfil].
+  bool tienePerfil = false;
   final List<String> consultados = [];
   final List<(String, Map<String, dynamic>)> guardados = [];
 
   @override
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid) async {
+  Future<bool> existePerfil(String uid) async {
     consultados.add(uid);
-    return perfilExistente;
+    return tienePerfil;
   }
 
   @override
@@ -216,17 +217,8 @@ void main() {
       expect(paciente.perfilCompleto, isFalse);
     });
 
-    test('un perfil vacio cuenta como primer ingreso', () async {
-      perfiles.perfilExistente = {};
-
-      await viewModel.iniciarSesionConGoogle();
-
-      expect(perfiles.guardados, hasLength(1));
-      expect(viewModel.esNuevoUsuario, isTrue);
-    });
-
     test('con perfil existente no lo pisa', () async {
-      perfiles.perfilExistente = {'nombre': 'Ana'};
+      perfiles.tienePerfil = true;
 
       await viewModel.iniciarSesionConGoogle();
 

@@ -11,8 +11,9 @@ class PerfilRepositorioFirestore implements PerfilRepository {
       : _perfilService = perfilService;
 
   @override
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid) async {
-    return await _perfilService.obtenerPerfil(uid);
+  Future<bool> existePerfil(String uid) async {
+    final datos = await _perfilService.obtenerPerfil(uid);
+    return datos != null && datos.isNotEmpty;
   }
 
   @override

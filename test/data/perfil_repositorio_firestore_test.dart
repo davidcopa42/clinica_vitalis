@@ -75,10 +75,22 @@ void main() {
     });
   });
 
-  test('cargarPerfilUsuario devuelve los datos crudos', () async {
-    servicio.documentos['uid-1'] = {'nombre': 'Ana'};
+  group('existePerfil', () {
+    test('sin documento es false', () async {
+      expect(await repositorio.existePerfil('uid-1'), isFalse);
+    });
 
-    expect(await repositorio.cargarPerfilUsuario('uid-1'), {'nombre': 'Ana'});
+    test('un documento vacio cuenta como que no existe', () async {
+      servicio.documentos['uid-1'] = {};
+
+      expect(await repositorio.existePerfil('uid-1'), isFalse);
+    });
+
+    test('con datos es true', () async {
+      servicio.documentos['uid-1'] = {'nombre': 'Ana'};
+
+      expect(await repositorio.existePerfil('uid-1'), isTrue);
+    });
   });
 
   test('guardarPerfil combina con lo existente', () async {

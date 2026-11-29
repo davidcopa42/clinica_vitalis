@@ -30,8 +30,8 @@ class FakePerfilRepository implements PerfilRepository {
       guardado == null ? null : Paciente.fromMap(guardado!);
 
   @override
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid) async =>
-      guardado;
+  Future<bool> existePerfil(String uid) async =>
+      await obtenerPerfil(uid) != null;
 }
 
 final pacienteOriginal = Paciente(
