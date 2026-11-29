@@ -5,6 +5,7 @@ import '../../../data/repositories/perfil_repository.dart';
 import '../../../domain/models/obra_social.dart';
 import '../../../domain/models/paciente.dart';
 import '../../core/estado_carga.dart';
+import '../../core/mensajes_error.dart';
 
 /// Estado y lógica de la pantalla Completar perfil.
 class CompletarPerfilViewModel extends ChangeNotifier {
@@ -68,9 +69,9 @@ class CompletarPerfilViewModel extends ChangeNotifier {
       await _perfilRepo.guardarPerfil(uid, paciente.toMap());
       _estado = EstadoCarga.exito;
       return null;
-    } catch (error) {
+    } catch (_) {
       _estado = EstadoCarga.error;
-      return 'Error al guardar el perfil: $error';
+      return 'No se pudo guardar el perfil. $sugerenciaReintentar';
     } finally {
       notifyListeners();
     }

@@ -148,6 +148,18 @@ void main() {
       );
       expect(viewModel.puedeReenviar, isTrue);
     });
+
+    test('un error inesperado se muestra sin el detalle tecnico', () async {
+      auth.errores['enviarVerificacion'] = StateError('plugin no iniciado');
+
+      final error = await viewModel.reenviarCorreo();
+
+      expect(
+        error,
+        'No se pudo reenviar el correo. '
+        'Revisá tu conexión e intentá de nuevo.',
+      );
+    });
   });
 
   test('cerrarSesion delega en el repositorio', () async {

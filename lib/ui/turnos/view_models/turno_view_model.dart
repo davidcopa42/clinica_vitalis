@@ -86,15 +86,22 @@ class TurnoViewModel extends ChangeNotifier {
           : null;
 
   /// Guarda los datos actuales de forma inmediata en el borrador.
+  ///
+  /// El borrador es una ayuda: si no se puede guardar, el formulario sigue
+  /// funcionando igual, así que el error no se propaga.
   Future<void> guardarBorrador() async {
-    await _borradorRepository.guardarBorradorTurno(
-      BorradorTurno(
-        especialidad: _especialidadSeleccionada,
-        profesional: _profesionalSeleccionado,
-        fecha: _fechaSeleccionada,
-        horario: _horarioSeleccionado,
-      ),
-    );
+    try {
+      await _borradorRepository.guardarBorradorTurno(
+        BorradorTurno(
+          especialidad: _especialidadSeleccionada,
+          profesional: _profesionalSeleccionado,
+          fecha: _fechaSeleccionada,
+          horario: _horarioSeleccionado,
+        ),
+      );
+    } catch (_) {
+      // Se pierde solo el borrador; lo seleccionado sigue en memoria.
+    }
   }
 
   /// Refresca los datos del servidor cuando la app vuelve al frente (onResume)

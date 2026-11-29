@@ -48,6 +48,10 @@ class SintomasViewModel extends ChangeNotifier {
   double _intensidad = _intensidadInicial;
   bool _registrado = false;
 
+  /// Si ya se llamó a [dispose]. Una lectura que termina después no debe
+  /// avisar a la pantalla.
+  bool _descartado = false;
+
   List<String> get sintomasDisponibles =>
       List.unmodifiable(_sintomasDisponibles);
 
@@ -80,20 +84,36 @@ class SintomasViewModel extends ChangeNotifier {
   bool get puedeSolicitarTurno => !tieneSignosAlarma;
 
   /// Guarda el borrador actual al instante.
+  ///
+  /// El borrador es una ayuda: si no se puede guardar, el formulario sigue
+  /// funcionando igual, así que el error no se propaga.
   Future<void> guardarBorrador() async {
-    await _borradorRepository.guardarBorradorSintomas(
-      BorradorSintomas(
-        sintomas: _sintomasSeleccionados.toList(),
-        descripcion: _descripcion,
-        duracion: _duracion,
-        intensidad: _intensidad,
-      ),
-    );
+    try {
+      await _borradorRepository.guardarBorradorSintomas(
+        BorradorSintomas(
+          sintomas: _sintomasSeleccionados.toList(),
+          descripcion: _descripcion,
+          duracion: _duracion,
+          intensidad: _intensidad,
+        ),
+      );
+    } catch (_) {
+      // Se pierde solo el borrador; lo cargado sigue en memoria.
+    }
   }
 
-  /// Carga el borrador guardado al abrir la pantalla
+  /// Carga el borrador guardado al abrir la pantalla.
+  ///
+  /// Si no se puede leer, el formulario queda con los valores por defecto.
   Future<void> _cargarBorrador() async {
-    final borrador = await _borradorRepository.obtenerBorradorSintomas();
+    final BorradorSintomas borrador;
+    try {
+      borrador = await _borradorRepository.obtenerBorradorSintomas();
+    } catch (_) {
+      return;
+    }
+    if (_descartado) return;
+
     final sintomasGuardados = borrador.sintomas;
     final descripcionGuardada = borrador.descripcion;
     final duracionGuardada = borrador.duracion;
@@ -159,5 +179,11 @@ class SintomasViewModel extends ChangeNotifier {
     notifyListeners();
 
     await _borradorRepository.borrarBorradorSintomas();
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
   }
 }

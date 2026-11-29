@@ -17,12 +17,15 @@ import 'data/services/notificaciones_service.dart';
 import 'data/services/perfil_service.dart';
 import 'data/services/tareas_background_service.dart';
 import 'dependencias.dart';
+import 'firebase_options.dart';
 import 'ui/auth/view_models/sesion_view_model.dart';
 import 'ui/auth/widgets/puerta_sesion.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  // Las opciones de cada plataforma salen de firebase_options.dart. Sin
+  // ellas, iOS no encuentra la configuración de Firebase.
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Servicios: hablan con el exterior.
   final notificacionesService = NotificacionesService();

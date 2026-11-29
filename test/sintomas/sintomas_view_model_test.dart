@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:clinica_vitalis/data/repositories/borrador_repositorio_local.dart';
 import 'package:clinica_vitalis/data/services/borrador_service.dart';
+import 'package:clinica_vitalis/domain/models/borrador_sintomas.dart';
 import 'package:clinica_vitalis/ui/sintomas/view_models/sintomas_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../fakes/fake_borrador_repository.dart';
 
 const claveLista = 'borrador_sintomas_lista';
 const claveDescripcion = 'borrador_sintomas_desc';
@@ -218,6 +223,50 @@ void main() {
       await viewModel.refrescar();
 
       expect(viewModel.sintomasSeleccionados, {'Fiebre'});
+    });
+  });
+
+  group('errores y descarte', () {
+    late FakeBorradorRepository borradores;
+
+    setUp(() => borradores = FakeBorradorRepository());
+
+    test('si falla leer el borrador arranca con los valores por defecto',
+        () async {
+      borradores.errorAlObtener = Exception('sin acceso al disco');
+
+      final conError = SintomasViewModel(borradorRepository: borradores);
+      await pumpEventQueue();
+
+      expect(conError.sintomasSeleccionados, isEmpty);
+      expect(conError.duracion, 'Hoy');
+      conError.dispose();
+    });
+
+    test('si se descarta antes de terminar de leer, no avisa a nadie',
+        () async {
+      borradores.lecturaPendiente = Completer<BorradorSintomas>();
+      final descartado = SintomasViewModel(borradorRepository: borradores);
+
+      descartado.dispose();
+      borradores.lecturaPendiente!.complete(
+        const BorradorSintomas(descripcion: 'Llego tarde'),
+      );
+      await pumpEventQueue();
+
+      expect(descartado.descripcion, '');
+    });
+
+    test('si falla guardar el borrador, el cambio se aplica igual', () async {
+      borradores.errorAlGuardar = Exception('disco lleno');
+      final conError = SintomasViewModel(borradorRepository: borradores);
+      await pumpEventQueue();
+
+      conError.cambiarSintoma('Tos');
+      await pumpEventQueue();
+
+      expect(conError.sintomasSeleccionados, {'Tos'});
+      conError.dispose();
     });
   });
 }
