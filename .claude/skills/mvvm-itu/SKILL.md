@@ -1,26 +1,24 @@
 ---
 name: mvvm-itu
-description: Estándar obligatorio de arquitectura en capas y MVVM en Flutter (ChangeNotifier + ListenableBuilder) según la cátedra de Programación de Aplicaciones para Celulares del ITU. Úsalo siempre al crear, analizar o refactorizar pantallas, ViewModels, repositorios, servicios o modelos.
+description: Arquitectura en capas y MVVM de la cátedra del ITU (ChangeNotifier + ListenableBuilder). Usala al crear, mover o revisar pantallas, ViewModels, repositorios, servicios o modelos, y al decidir en qué capa va una lógica o quién crea una dependencia.
 ---
 
-# Arquitectura en Capas y MVVM (Cátedra ITU)
+# Arquitectura en capas y MVVM (cátedra ITU)
 
-## 1. Regla de Oro de Dependencias
-Las dependencias van en un solo sentido hacia abajo:
-`View (UI) -> ViewModel -> Repositorio -> Servicio`
-La UI conoce a los datos; los datos NUNCA conocen a la UI. Ninguna capa puede saltearse un escalón.
+## 1. Dirección de las dependencias
+`View -> ViewModel -> Repository -> Service`, siempre hacia abajo. La UI conoce a los datos; los datos no conocen a la UI. Ninguna capa se saltea un escalón.
 
-## 2. Estructura de Carpetas (`lib/`)
-- `lib/main.dart`: ÚNICO lugar donde se instancian e inyectan las piezas de abajo hacia arriba (`Service` -> `Repository` -> `ViewModel` -> `Screen`).
-- `lib/domain/models/`: Clases Dart puras que representan entidades del dominio. PROHIBIDO importar `package:flutter/...`.
-- `lib/data/services/`: Hablan con el exterior (API REST, Firebase/Supabase, SQLite, archivos). Devuelven datos crudos (`Map<String, dynamic>`, listas crudas) mediante `Future` o `Stream`. NO guardan estado entre llamadas ni aplican reglas de negocio.
-- `lib/data/repositories/`: Fuente de verdad. Constan de un contrato (`abstract class <Entidad>Repository`) y su implementación (`<Entidad>RepositoryRemoto` o similar). Reciben el `Service` por constructor. Convierten datos crudos en modelos de dominio (`fromJson`), manejan caché en memoria y errores. Un repositorio NO conoce a otros repositorios.
-- `lib/ui/<funcionalidad>/view_models/`: Clases `<Funcionalidad>ViewModel extends ChangeNotifier`. Reciben el contrato `Repository` por constructor. Guardan el estado de la pantalla (`enum` de estado, listas privadas expuestas con `List.unmodifiable`) y exponen comandos (métodos) y textos formateados. PROHIBIDO importar `material.dart` o recibir `BuildContext`.
-- `lib/ui/<funcionalidad>/widgets/`: Vistas (`<Funcionalidad>Screen`) y sub-widgets auxiliares. Escuchan al ViewModel con `ListenableBuilder`. Solo dibujan el estado y llaman comandos del ViewModel. PROHIBIDO llamar servicios, hacer cálculos, convertir JSON o instanciar el ViewModel dentro de `build()`.
-- `lib/ui/core/`: Widgets reutilizables, temas y funciones de formato compartidas entre pantallas.
+## 2. Capas (`lib/`)
+- `lib/main.dart`: arma de abajo hacia arriba Services → Repositories → `Dependencias` (`lib/dependencias.dart`, que agrupa los contratos) → `SesionViewModel`. Los ViewModels de pantalla los crea `PuertaSesion` según el `EstadoSesion`, o quien navega, justo antes de `Navigator.push`. La pantalla recibe el ViewModel ya creado y lo descarta al cerrarse.
+- `lib/domain/models/`: clases Dart puras con `fromMap`/`toMap`/`copyWith`. No importan `package:flutter/...`.
+- `lib/data/services/`: hablan con el exterior (Firebase, SQLite, `shared_preferences`, notificaciones, conectividad). Devuelven datos crudos (`Map<String, dynamic>`, listas) con `Future` o `Stream`. No guardan estado entre llamadas ni aplican reglas de negocio.
+- `lib/data/repositories/`: fuente de verdad de cada entidad. Un contrato `abstract class <Entidad>Repository` (`<entidad>_repository.dart`) y una implementación `<Entidad>Repositorio<Local|Firebase|Firestore|Simulado>` (`<entidad>_repositorio_<tipo>.dart`), que recibe su Service como parámetro `required`. Convierten datos crudos en modelos y traducen los errores del Service en excepciones del dominio (por ejemplo, `TurnoNoDisponibleException`). Un repositorio no conoce a otros repositorios.
+- `lib/ui/<funcionalidad>/view_models/`: `<Funcionalidad>ViewModel extends ChangeNotifier`. Reciben contratos de repositorio (no clases concretas) como parámetros `required`. Guardan el estado de la pantalla (enum `EstadoCarga`, listas privadas expuestas con `List.unmodifiable`) y exponen comandos y textos ya formateados. Solo importan `package:flutter/foundation.dart`: nada de `material.dart` ni `BuildContext`.
+- `lib/ui/<funcionalidad>/widgets/`: pantallas `<Funcionalidad>Screen` y sub-widgets. Escuchan al ViewModel con `ListenableBuilder`, dibujan el estado y llaman comandos. No llaman servicios, no convierten datos y no crean su propio ViewModel en `initState` ni en `build`.
+- `lib/ui/core/`: widgets, formatos y enums compartidos entre pantallas (`EstadoCarga`, `MensajeError`, `formato.dart`).
 
-## 3. Errores Graves a Evitar o Corregir
-- **Filtración de datos a la UI**: Llamar a un `Service` o hacer `Future.delayed` dentro de un widget.
-- **ViewModel acoplado a Flutter**: Usar `BuildContext` (ej. para `Navigator` o `SnackBar`) dentro del ViewModel. El ViewModel expone un estado de error y la `Screen` reacciona.
-- **Acoplamiento fuerte**: Que el ViewModel dependa de la clase concreta del repositorio en lugar de la `abstract class`, o que una clase instancie sus propias dependencias en vez de recibirlas por constructor.
-- **Estado mutable expuesto**: Devolver `_lista` directamente en un getter en vez de `List.unmodifiable(_lista)`.
+## 3. Errores a detectar o corregir
+- Datos en la UI: llamar a un Service o usar `Future.delayed` dentro de un widget.
+- ViewModel acoplado a Flutter: usar `BuildContext` en el ViewModel (por ejemplo, para `Navigator` o `SnackBar`). El ViewModel expone un estado (de error, de navegación pendiente) y la `Screen` reacciona.
+- Acoplamiento fuerte: depender de la implementación concreta del repositorio en vez del contrato, o crear las propias dependencias en vez de recibirlas por constructor.
+- Estado mutable expuesto: devolver `_lista` en un getter en vez de `List.unmodifiable(_lista)`.
