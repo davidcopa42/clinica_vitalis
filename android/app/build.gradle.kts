@@ -1,3 +1,15 @@
+import java.io.FileInputStream
+import java.util.Properties
+
+// Datos de la clave de firma de release. Viven en android/key.properties, que
+// no se sube al repositorio (ver android/.gitignore y docs/publicacion.md).
+val propiedadesFirma = Properties()
+val archivoPropiedadesFirma = rootProject.file("key.properties")
+val hayClaveDeRelease = archivoPropiedadesFirma.exists()
+if (hayClaveDeRelease) {
+    FileInputStream(archivoPropiedadesFirma).use { propiedadesFirma.load(it) }
+}
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -32,11 +44,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hayClaveDeRelease) {
+            create("release") {
+                keyAlias = propiedadesFirma.getProperty("keyAlias")
+                keyPassword = propiedadesFirma.getProperty("keyPassword")
+                storeFile = file(propiedadesFirma.getProperty("storeFile"))
+                storePassword = propiedadesFirma.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Con android/key.properties se firma con la clave propia, que es
+            // la que exige Google Play. Sin ese archivo (por ejemplo, en la
+            // computadora de alguien que no publica) se usa la clave de debug,
+            // para que `flutter run --release` siga funcionando.
+            signingConfig = if (hayClaveDeRelease) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
