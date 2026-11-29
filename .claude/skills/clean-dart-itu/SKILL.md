@@ -16,7 +16,7 @@ El formato, el orden de imports, las comillas simples y `const` ya los controlan
 - Significado:
     - Variables: sustantivos claros (no `x`, `aux`, `tmp`, `data`, `l`, `e`).
     - Booleanos: pregunta positiva de sí o no (`estaCargando`, `tieneTurnos`, `puedeConfirmar`).
-    - Métodos de acción: verbo en infinitivo, con los verbos del README (`obtener`, `listar`, `buscar`, `solicitar`, `confirmar`, `cancelar`, `registrar`, `actualizar`, `validar`).
+    - Métodos de acción: verbo en infinitivo. Preferir los verbos del README (`obtener`, `listar`, `buscar`, `solicitar`, `confirmar`, `cancelar`, `registrar`, `actualizar`, `validar`). No es una lista cerrada: el código también usa `cargar`, `guardar` y `refrescar`.
     - Getters: sustantivos sin prefijo `get` (`totalTexto`, no `getTotalTexto()`), rápidos y sin efectos secundarios.
 
 ## 2. Funciones
@@ -32,6 +32,8 @@ El formato, el orden de imports, las comillas simples y `const` ya los controlan
 - `build()` no calcula ni formatea: los textos llegan listos desde el ViewModel o desde `lib/ui/core/formato.dart`.
 
 ## 4. Archivos y documentación
-- Un archivo por clase pública, con el mismo nombre que la clase. Las clases auxiliares del mismo archivo son privadas (`_`).
+- Un archivo por clase pública, con el mismo nombre que la clase. Las clases auxiliares del mismo archivo son privadas (`_`). Hay dos excepciones aceptadas:
+    - Una excepción va en el mismo archivo que el contrato que la lanza (`TurnoNoDisponibleException` en `turno_repository.dart`, `AuthException` en `auth_repository.dart`).
+    - Los fakes compartidos de `test/fakes/` pueden agruparse en un archivo (`dependencias_falsas.dart`).
 - Doc comments `///` en las clases y métodos públicos de `data/` y `view_models/`: empiezan con una oración resumen terminada en punto y citan otras clases entre corchetes (`[TurnoService]`).
 - No dejar código viejo comentado.

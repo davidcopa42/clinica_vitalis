@@ -15,5 +15,6 @@ Cómo trabajar:
 - Antes de marcar una violación, confirmá que no sea un patrón aceptado del proyecto (ver `CLAUDE.md`). Por ejemplo: `PuertaSesion` y quien navega crean ViewModels; eso es correcto.
 - Cada hallazgo lleva: `archivo:línea`, la regla o el code smell por su nombre, por qué es un problema y una corrección concreta en una línea.
 - Ordená de más grave a menos grave: primero violaciones de capas, después estado expuesto o acoplamiento, y al final nombres y estilo.
-- No reportes lo que ya controla `flutter analyze` (formato, orden de imports, comillas, `const`).
+- No reportes lo que ya controlan `dart format` (formato) y `flutter analyze` (orden de imports, comillas, `const`).
+- `BusDeEventos` usado desde ViewModels es una excepción aceptada (ver `mvvm-itu`); no lo marques.
 - Si no encontrás problemas en algo, decilo en una línea. No inventes hallazgos para llenar.
