@@ -1,9 +1,13 @@
 import 'package:clinica_vitalis/data/repositories/auth_repository.dart';
+import 'package:clinica_vitalis/data/repositories/foto_perfil_repository.dart';
 import 'package:clinica_vitalis/data/repositories/perfil_repository.dart';
+import 'package:clinica_vitalis/domain/models/origen_foto.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/domain/models/usuario_autenticado.dart';
 import 'package:clinica_vitalis/ui/perfil/view_models/perfil_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fakes/fake_foto_perfil_repository.dart';
 
 /// Repositorio de perfil falso que guarda el documento en memoria.
 class FakePerfilRepository implements PerfilRepository {
@@ -82,13 +86,19 @@ class FakeAuthRepository implements AuthRepository {
 void main() {
   late FakePerfilRepository perfiles;
   late FakeAuthRepository auth;
+  late FakeFotoPerfilRepository fotos;
   late PerfilViewModel viewModel;
   late List<bool> estadosDeCarga;
 
   void crearViewModel({Map<String, dynamic>? datos}) {
     perfiles = FakePerfilRepository(datos: datos);
     auth = FakeAuthRepository();
-    viewModel = PerfilViewModel(repository: perfiles, authRepository: auth);
+    fotos = FakeFotoPerfilRepository();
+    viewModel = PerfilViewModel(
+      repository: perfiles,
+      authRepository: auth,
+      fotoPerfilRepository: fotos,
+    );
     estadosDeCarga = [];
     viewModel.addListener(() => estadosDeCarga.add(viewModel.estaCargando));
   }
@@ -262,6 +272,49 @@ void main() {
 
       expect(viewModel.fotoUrl, 'https://foto.com/ana.png');
       expect(viewModel.correoActual, 'ana@test.com');
+    });
+  });
+
+  group('foto de perfil', () {
+    test('cargarPerfil tambien trae la foto guardada en el telefono', () async {
+      fotos.fotoGuardada = '/fotos/guardada.jpg';
+
+      await viewModel.cargarPerfil('uid-1');
+
+      expect(viewModel.fotoLocal, '/fotos/guardada.jpg');
+    });
+
+    test('cambiarFoto pide el origen elegido y muestra la foto nueva',
+        () async {
+      final cambiando = <bool>[];
+      viewModel.addListener(() => cambiando.add(viewModel.estaCambiandoFoto));
+
+      final error = await viewModel.cambiarFoto('uid-1', OrigenFoto.camara);
+
+      expect(error, isNull);
+      expect(fotos.origenesPedidos, [OrigenFoto.camara]);
+      expect(viewModel.fotoLocal, '/fotos/nueva.jpg');
+      expect(cambiando, [true, false]);
+    });
+
+    test('si el paciente cancela, conserva la foto anterior', () async {
+      fotos.fotoGuardada = '/fotos/guardada.jpg';
+      await viewModel.cargarPerfil('uid-1');
+      fotos.fotoAlCambiar = null;
+
+      final error = await viewModel.cambiarFoto('uid-1', OrigenFoto.galeria);
+
+      expect(error, isNull);
+      expect(viewModel.fotoLocal, '/fotos/guardada.jpg');
+    });
+
+    test('si falla devuelve el mensaje del repositorio', () async {
+      fotos.errorAlCambiar = const FotoPerfilException('Sin permiso.');
+
+      final error = await viewModel.cambiarFoto('uid-1', OrigenFoto.camara);
+
+      expect(error, 'Sin permiso.');
+      expect(viewModel.estaCambiandoFoto, isFalse);
     });
   });
 }

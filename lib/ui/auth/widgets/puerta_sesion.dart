@@ -122,11 +122,13 @@ class _PuertaSesionState extends State<PuertaSesion> {
           busDeEventos: dependencias.busDeEventos,
           authRepository: dependencias.authRepository,
           recordatorioRepository: dependencias.recordatorioRepository,
+          fotoPerfilRepository: dependencias.fotoPerfilRepository,
           paciente: _sesionViewModel.pacienteActual!,
         );
         _perfilViewModel = PerfilViewModel(
           repository: dependencias.perfilRepository,
           authRepository: dependencias.authRepository,
+          fotoPerfilRepository: dependencias.fotoPerfilRepository,
         );
         _conectividadViewModel = ConectividadViewModel(
           repositorio: dependencias.conectividadRepository,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'data/repositories/auth_repositorio_firebase.dart';
 import 'data/repositories/borrador_repositorio_local.dart';
 import 'data/repositories/conectividad_repositorio_local.dart';
+import 'data/repositories/foto_perfil_repositorio_local.dart';
 import 'data/repositories/historia_clinica_repositorio_simulado.dart';
 import 'data/repositories/perfil_repositorio_firestore.dart';
 import 'data/repositories/recordatorio_repositorio_local.dart';
@@ -13,6 +14,7 @@ import 'data/services/base_datos_service.dart';
 import 'data/services/borrador_service.dart';
 import 'data/services/bus_de_eventos.dart';
 import 'data/services/conectividad_service.dart';
+import 'data/services/foto_perfil_service.dart';
 import 'data/services/notificaciones_service.dart';
 import 'data/services/perfil_service.dart';
 import 'data/services/tareas_background_service.dart';
@@ -49,6 +51,9 @@ void main() async {
     ),
     conectividadRepository: ConectividadRepositorioLocal(
       conectividadService: ConectividadConPlus(),
+    ),
+    fotoPerfilRepository: FotoPerfilRepositorioLocal(
+      fotoPerfilService: FotoPerfilService(),
     ),
     busDeEventos: BusDeEventos(),
   );

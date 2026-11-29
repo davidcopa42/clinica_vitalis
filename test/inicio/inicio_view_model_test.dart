@@ -6,6 +6,7 @@ import 'package:clinica_vitalis/ui/inicio/view_models/inicio_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_auth_repository.dart';
+import '../fakes/fake_foto_perfil_repository.dart';
 import '../fakes/fake_recordatorio_repository.dart';
 
 const paciente = Paciente(
@@ -30,6 +31,7 @@ void main() {
       busDeEventos: busDeEventos,
       authRepository: auth,
       recordatorioRepository: recordatorios,
+      fotoPerfilRepository: FakeFotoPerfilRepository(),
       paciente: paciente,
     );
     viewModelDescartado = false;
@@ -63,6 +65,7 @@ void main() {
         busDeEventos: busDeEventos,
         authRepository: auth,
         recordatorioRepository: recordatorios,
+        fotoPerfilRepository: FakeFotoPerfilRepository(),
         paciente: paciente,
       );
       addTearDown(conRecordatorio.dispose);
@@ -115,6 +118,7 @@ void main() {
         busDeEventos: busDeEventos,
         authRepository: auth,
         recordatorioRepository: recordatorios,
+        fotoPerfilRepository: FakeFotoPerfilRepository(),
         paciente: paciente.copyWith(nombre: ''),
       );
       addTearDown(sinNombre.dispose);
@@ -138,6 +142,7 @@ void main() {
         busDeEventos: busDeEventos,
         authRepository: auth,
         recordatorioRepository: recordatorios,
+        fotoPerfilRepository: FakeFotoPerfilRepository(),
         paciente: paciente.copyWith(fotoUrl: 'https://foto.com/perfil.png'),
       );
       addTearDown(conFotoDePerfil.dispose);
@@ -176,6 +181,7 @@ void main() {
         busDeEventos: busDeEventos,
         authRepository: auth,
         recordatorioRepository: recordatorios,
+        fotoPerfilRepository: FakeFotoPerfilRepository(),
         paciente: paciente.copyWith(uid: ''),
       );
       addTearDown(sinUid.dispose);
@@ -224,6 +230,61 @@ void main() {
       await pumpEventQueue();
 
       expect(viewModel.avisoPendiente, isNull);
+    });
+  });
+
+  group('foto de perfil', () {
+    InicioViewModel crearConFotos(FakeFotoPerfilRepository fotos) {
+      final conFotos = InicioViewModel(
+        busDeEventos: busDeEventos,
+        authRepository: auth,
+        recordatorioRepository: recordatorios,
+        fotoPerfilRepository: fotos,
+        paciente: paciente,
+      );
+      addTearDown(conFotos.dispose);
+      return conFotos;
+    }
+
+    test('al arrancar muestra la foto guardada en el telefono', () async {
+      final fotos = FakeFotoPerfilRepository(fotoGuardada: '/fotos/a.jpg');
+
+      final conFotos = crearConFotos(fotos);
+      await pumpEventQueue();
+
+      expect(conFotos.fotoLocal, '/fotos/a.jpg');
+    });
+
+    test('cuando la foto cambia en Perfil, el avatar se actualiza', () async {
+      final fotos = FakeFotoPerfilRepository();
+      final conFotos = crearConFotos(fotos);
+      await pumpEventQueue();
+      var notificaciones = 0;
+      conFotos.addListener(() => notificaciones++);
+
+      fotos.controladorFotos.add('/fotos/nueva.jpg');
+      await pumpEventQueue();
+
+      expect(conFotos.fotoLocal, '/fotos/nueva.jpg');
+      expect(notificaciones, 1);
+    });
+
+    test('despues de dispose deja de escuchar los cambios de foto', () async {
+      final fotos = FakeFotoPerfilRepository();
+      final descartado = InicioViewModel(
+        busDeEventos: busDeEventos,
+        authRepository: auth,
+        recordatorioRepository: recordatorios,
+        fotoPerfilRepository: fotos,
+        paciente: paciente,
+      );
+
+      descartado.dispose();
+      fotos.controladorFotos.add('/fotos/tarde.jpg');
+      await pumpEventQueue();
+
+      expect(descartado.fotoLocal, isNull);
+      expect(fotos.controladorFotos.hasListener, isFalse);
     });
   });
 }

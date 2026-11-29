@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_auth_repository.dart';
+import '../fakes/fake_foto_perfil_repository.dart';
 
 /// Repositorio de perfil falso que registra lo guardado.
 class FakePerfilRepository implements PerfilRepository {
@@ -49,6 +50,7 @@ void main() {
     viewModel = PerfilViewModel(
       repository: perfiles,
       authRepository: FakeAuthRepository(),
+      fotoPerfilRepository: FakeFotoPerfilRepository(),
     );
     addTearDown(viewModel.dispose);
 

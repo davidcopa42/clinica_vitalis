@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/dependencias_falsas.dart';
+import '../fakes/fake_foto_perfil_repository.dart';
 import '../fakes/fake_recordatorio_repository.dart';
 
 const pacienteAna = Paciente(
@@ -38,11 +39,13 @@ void main() {
       busDeEventos: dependencias.busDeEventos,
       authRepository: dependencias.authRepository,
       recordatorioRepository: dependencias.recordatorioRepository,
+      fotoPerfilRepository: FakeFotoPerfilRepository(),
       paciente: paciente,
     );
     final perfil = PerfilViewModel(
       repository: dependencias.perfilRepository,
       authRepository: dependencias.authRepository,
+      fotoPerfilRepository: FakeFotoPerfilRepository(),
     );
     final conectividad = ConectividadViewModel(
       repositorio: dependencias.conectividadRepository,

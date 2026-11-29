@@ -10,6 +10,7 @@ class PanelInicio extends StatelessWidget {
   const PanelInicio({
     super.key,
     required this.saludo,
+    required this.fotoLocal,
     required this.fotoUrl,
     required this.conectividadViewModel,
     required this.alTocarAvatar,
@@ -20,6 +21,9 @@ class PanelInicio extends StatelessWidget {
   });
 
   final String saludo;
+
+  /// Foto sacada o elegida en el teléfono; tiene prioridad sobre [fotoUrl].
+  final String? fotoLocal;
   final String? fotoUrl;
   final ConectividadViewModel conectividadViewModel;
   final VoidCallback alTocarAvatar;
@@ -42,7 +46,11 @@ class PanelInicio extends StatelessWidget {
         title: const Text('Clínica Vitalis'),
         centerTitle: true,
         actions: [
-          AvatarUsuario(fotoUrl: fotoUrl, alTocar: alTocarAvatar),
+          AvatarUsuario(
+            rutaLocal: fotoLocal,
+            fotoUrl: fotoUrl,
+            alTocar: alTocarAvatar,
+          ),
         ],
       ),
       body: Column(
