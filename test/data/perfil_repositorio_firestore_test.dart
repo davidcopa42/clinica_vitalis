@@ -1,21 +1,31 @@
 import 'package:clinica_vitalis/data/repositories/perfil_repositorio_firestore.dart';
+import 'package:clinica_vitalis/data/repositories/perfil_repository.dart';
 import 'package:clinica_vitalis/data/services/perfil_service.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Servicio de perfil falso que guarda los documentos en memoria.
 class FakePerfilService implements PerfilService {
   final Map<String, Map<String, dynamic>> documentos = {};
 
+  /// Si no es null, leer y guardar lanzan este error, como Firestore.
+  Object? error;
+
   @override
-  Future<Map<String, dynamic>?> obtenerPerfil(String uid) async =>
-      documentos[uid];
+  Future<Map<String, dynamic>?> obtenerPerfil(String uid) async {
+    final errorConfigurado = error;
+    if (errorConfigurado != null) throw errorConfigurado;
+    return documentos[uid];
+  }
 
   @override
   Future<void> guardarPerfil(
     String uid,
     Map<String, dynamic> datosPerfil,
   ) async {
+    final errorConfigurado = error;
+    if (errorConfigurado != null) throw errorConfigurado;
     documentos[uid] = {...?documentos[uid], ...datosPerfil};
   }
 }
@@ -125,6 +135,59 @@ void main() {
       );
 
       expect(servicio.documentos.keys, ['uid-documento']);
+    });
+  });
+
+  group('errores de Firestore', () {
+    const paciente = Paciente(
+      uid: 'uid-1',
+      nombre: 'Ana',
+      apellido: 'López',
+      correo: 'ana@test.com',
+    );
+
+    Matcher perfilExceptionCon(String mensaje) => throwsA(
+          isA<PerfilException>()
+              .having((error) => error.mensaje, 'mensaje', mensaje),
+        );
+
+    FirebaseException errorDeFirestore(String codigo) =>
+        FirebaseException(plugin: 'cloud_firestore', code: codigo);
+
+    test('sin conexion lo traduce a un mensaje para el paciente', () {
+      servicio.error = errorDeFirestore('unavailable');
+
+      expect(
+        () => repositorio.obtenerPerfil('uid-1'),
+        perfilExceptionCon('Sin conexión. Revisá internet e intentá de nuevo.'),
+      );
+    });
+
+    test('sin permiso lo traduce a un mensaje para el paciente', () {
+      servicio.error = errorDeFirestore('permission-denied');
+
+      expect(
+        () => repositorio.guardarPerfil('uid-1', paciente),
+        perfilExceptionCon('No tenés permiso para ver o guardar este perfil.'),
+      );
+    });
+
+    test('existePerfil tambien traduce el error', () {
+      servicio.error = errorDeFirestore('unavailable');
+
+      expect(
+        () => repositorio.existePerfil('uid-1'),
+        throwsA(isA<PerfilException>()),
+      );
+    });
+
+    test('cualquier otro error da un mensaje generico sin detalle tecnico', () {
+      servicio.error = StateError('algo interno');
+
+      expect(
+        () => repositorio.guardarPerfil('uid-1', paciente),
+        perfilExceptionCon('No se pudo acceder al perfil. Intentá de nuevo.'),
+      );
     });
   });
 }

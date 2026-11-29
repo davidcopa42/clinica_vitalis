@@ -1,32 +1,30 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// Acceso directo a la colección de perfiles de Firestore.
+///
+/// Devuelve datos crudos y no guarda estado entre llamadas. Los errores de
+/// Firestore llegan sin traducir: los traduce [PerfilRepositorioFirestore].
 class PerfilService {
   static const _coleccionPerfiles = 'perfiles';
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  /// Datos del documento [uid], o null si no existe.
   Future<Map<String, dynamic>?> obtenerPerfil(String uid) async {
-    try {
-      DocumentSnapshot doc =
-          await _firestore.collection(_coleccionPerfiles).doc(uid).get();
-      if (doc.exists && doc.data() != null) {
-        return doc.data() as Map<String, dynamic>;
-      }
-      return null;
-    } catch (error) {
-      throw Exception('Error al obtener el perfil: $error');
-    }
+    final documento =
+        await _firestore.collection(_coleccionPerfiles).doc(uid).get();
+    return documento.data();
   }
 
+  /// Guarda [datosPerfil] en el documento [uid], combinando con lo que ya
+  /// había.
   Future<void> guardarPerfil(
-      String uid, Map<String, dynamic> datosPerfil) async {
-    try {
-      await _firestore.collection(_coleccionPerfiles).doc(uid).set(
-            datosPerfil,
-            SetOptions(merge: true),
-          );
-    } catch (error) {
-      throw Exception('Error al guardar el perfil: $error');
-    }
+    String uid,
+    Map<String, dynamic> datosPerfil,
+  ) async {
+    await _firestore
+        .collection(_coleccionPerfiles)
+        .doc(uid)
+        .set(datosPerfil, SetOptions(merge: true));
   }
 }
