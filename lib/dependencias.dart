@@ -1,6 +1,7 @@
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/borrador_repository.dart';
 import 'data/repositories/conectividad_repository.dart';
+import 'data/repositories/foto_perfil_repository.dart';
 import 'data/repositories/historia_clinica_repository.dart';
 import 'data/repositories/perfil_repository.dart';
 import 'data/repositories/recordatorio_repository.dart';
@@ -21,6 +22,7 @@ class Dependencias {
     required this.borradorRepository,
     required this.recordatorioRepository,
     required this.conectividadRepository,
+    required this.fotoPerfilRepository,
     required this.busDeEventos,
   });
 
@@ -31,5 +33,6 @@ class Dependencias {
   final BorradorRepository borradorRepository;
   final RecordatorioRepository recordatorioRepository;
   final ConectividadRepository conectividadRepository;
+  final FotoPerfilRepository fotoPerfilRepository;
   final BusDeEventos busDeEventos;
 }

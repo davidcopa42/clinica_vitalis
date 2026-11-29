@@ -59,6 +59,7 @@ Aplicación móvil desarrollada en Flutter para la gestión de turnos y servicio
 
 ### Otros
 - **Perfil y ajustes**: ver y editar los datos del paciente (`lib/ui/perfil/`).
+- **Foto de perfil**: al tocar la foto en Mi perfil, el paciente puede sacar una con la cámara o elegirla de la galería (`image_picker`). La foto se guarda en el teléfono, no en la nube: queda en la carpeta de la app y su ruta en `shared_preferences`, una por paciente. Tiene prioridad sobre la foto de la cuenta de Google, y el avatar de Inicio se actualiza solo, porque `FotoPerfilRepository` avisa cada cambio por un stream. Si falta el permiso, se muestra cómo habilitarlo. Código: `lib/data/services/foto_perfil_service.dart`, `lib/data/repositories/foto_perfil_repositorio_local.dart`, `lib/ui/perfil/widgets/avatar_editable.dart`.
 - **Conectividad**: aviso cuando el dispositivo se queda sin conexión a internet (`lib/ui/conectividad/`).
 
 ## Arquitectura

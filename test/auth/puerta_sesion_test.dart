@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_auth_repository.dart';
+import '../fakes/fake_foto_perfil_repository.dart';
 import '../fakes/fake_recordatorio_repository.dart';
 import '../fakes/fake_turno_repository.dart';
 
@@ -110,6 +111,7 @@ void main() {
       historiaClinicaRepository: FakeHistoriaClinicaRepository(),
       borradorRepository: FakeBorradorRepository(),
       recordatorioRepository: FakeRecordatorioRepository(),
+      fotoPerfilRepository: FakeFotoPerfilRepository(),
       conectividadRepository: FakeConectividadRepository(),
       busDeEventos: busDeEventos,
     );

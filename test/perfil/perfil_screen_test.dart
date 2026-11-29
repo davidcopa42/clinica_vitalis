@@ -1,4 +1,6 @@
+import 'package:clinica_vitalis/data/repositories/foto_perfil_repository.dart';
 import 'package:clinica_vitalis/data/repositories/perfil_repository.dart';
+import 'package:clinica_vitalis/domain/models/origen_foto.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/ui/perfil/view_models/perfil_view_model.dart';
 import 'package:clinica_vitalis/ui/perfil/widgets/perfil_screen.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_auth_repository.dart';
+import '../fakes/fake_foto_perfil_repository.dart';
 
 class FakePerfilRepository implements PerfilRepository {
   FakePerfilRepository(this.paciente);
@@ -34,6 +37,7 @@ void main() {
     WidgetTester tester,
     Paciente? paciente, {
     Size tamanioFisico = pantallaTelefono,
+    FakeFotoPerfilRepository? fotos,
   }) async {
     tester.view.physicalSize = tamanioFisico;
     tester.view.devicePixelRatio = 3;
@@ -42,6 +46,7 @@ void main() {
     final viewModel = PerfilViewModel(
       repository: FakePerfilRepository(paciente),
       authRepository: FakeAuthRepository(),
+      fotoPerfilRepository: fotos ?? FakeFotoPerfilRepository(),
     );
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
@@ -106,5 +111,53 @@ void main() {
     await mostrarPerfil(tester, null);
 
     expect(find.text('No hay datos de perfil.'), findsOneWidget);
+  });
+
+  group('foto de perfil', () {
+    const ana = Paciente(
+      uid: 'uid-1',
+      nombre: 'Ana',
+      apellido: 'López',
+      correo: 'ana@test.com',
+    );
+
+    Future<void> elegirEnElMenu(WidgetTester tester, String opcion) async {
+      await tester.tap(find.bySemanticsLabel('Cambiar foto de perfil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(opcion));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('al tocar la foto ofrece la camara y la galeria',
+        (tester) async {
+      await mostrarPerfil(tester, ana);
+
+      await tester.tap(find.bySemanticsLabel('Cambiar foto de perfil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tomar foto'), findsOneWidget);
+      expect(find.text('Elegir de la galería'), findsOneWidget);
+    });
+
+    testWidgets('Tomar foto le pide la camara al repositorio', (tester) async {
+      // Sin foto devuelta, para no cargar un archivo que no existe.
+      final fotos = FakeFotoPerfilRepository()..fotoAlCambiar = null;
+      await mostrarPerfil(tester, ana, fotos: fotos);
+
+      await elegirEnElMenu(tester, 'Tomar foto');
+
+      expect(fotos.origenesPedidos, [OrigenFoto.camara]);
+    });
+
+    testWidgets('si falla muestra el mensaje para el paciente', (tester) async {
+      final fotos = FakeFotoPerfilRepository()
+        ..errorAlCambiar = const FotoPerfilException('Sin permiso.');
+      await mostrarPerfil(tester, ana, fotos: fotos);
+
+      await elegirEnElMenu(tester, 'Elegir de la galería');
+
+      expect(fotos.origenesPedidos, [OrigenFoto.galeria]);
+      expect(find.text('Sin permiso.'), findsOneWidget);
+    });
   });
 }

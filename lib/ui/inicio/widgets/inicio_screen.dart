@@ -185,15 +185,20 @@ class _InicioScreenState extends State<InicioScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> pantallas = [
-      PanelInicio(
-        saludo: _inicioViewModel.saludo,
-        fotoUrl: _inicioViewModel.fotoParaMostrar,
-        conectividadViewModel: _conectividadViewModel,
-        alTocarAvatar: _abrirPerfil,
-        alSolicitarTurno: _abrirSolicitarTurno,
-        alAbrirMisTurnos: _abrirMisTurnos,
-        alRegistrarSintomas: _abrirSintomas,
-        alAbrirHistoriaClinica: _abrirHistoriaClinica,
+      // Se redibuja cuando cambia la foto de perfil.
+      ListenableBuilder(
+        listenable: _inicioViewModel,
+        builder: (context, _) => PanelInicio(
+          saludo: _inicioViewModel.saludo,
+          fotoLocal: _inicioViewModel.fotoLocal,
+          fotoUrl: _inicioViewModel.fotoParaMostrar,
+          conectividadViewModel: _conectividadViewModel,
+          alTocarAvatar: _abrirPerfil,
+          alSolicitarTurno: _abrirSolicitarTurno,
+          alAbrirMisTurnos: _abrirMisTurnos,
+          alRegistrarSintomas: _abrirSintomas,
+          alAbrirHistoriaClinica: _abrirHistoriaClinica,
+        ),
       ),
       const InformacionScreen(),
       PerfilScreen(

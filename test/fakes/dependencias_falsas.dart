@@ -10,6 +10,7 @@ import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/domain/models/registro_clinico.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_foto_perfil_repository.dart';
 import 'fake_recordatorio_repository.dart';
 import 'fake_turno_repository.dart';
 
@@ -79,6 +80,7 @@ Dependencias crearDependenciasFalsas({
     historiaClinicaRepository: HistoriaClinicaRepositoryFalso(),
     borradorRepository: BorradorRepositoryFalso(),
     recordatorioRepository: FakeRecordatorioRepository(),
+    fotoPerfilRepository: FakeFotoPerfilRepository(),
     conectividadRepository: ConectividadRepositoryFalso(),
     busDeEventos: busDeEventos ?? BusDeEventos(),
   );

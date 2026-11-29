@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/dialogo_cerrar_sesion.dart';
 import '../view_models/perfil_view_model.dart';
+import 'avatar_editable.dart';
 import 'editar_perfil_screen.dart';
 import 'fila_dato_perfil.dart';
+import 'selector_origen_foto.dart';
 
 class PerfilScreen extends StatefulWidget {
   final String uid;
@@ -36,9 +38,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
+  Future<void> _cambiarFoto() async {
+    final origen = await SelectorOrigenFoto.elegir(context);
+    if (origen == null || !mounted) return;
+
+    final error = await widget.viewModel.cambiarFoto(widget.uid, origen);
+    if (error != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final fotoUrl = widget.viewModel.fotoUrl;
     final correoActual = widget.viewModel.correoActual;
 
     return Scaffold(
@@ -101,16 +114,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
                       Center(
                         child: Column(
                           children: [
-                            CircleAvatar(
-                              radius: 50,
-                              backgroundColor: Colors.blue.shade100,
-                              backgroundImage: fotoUrl != null
-                                  ? NetworkImage(fotoUrl)
-                                  : null,
-                              child: fotoUrl == null
-                                  ? const Icon(Icons.person,
-                                      size: 50, color: Colors.blue)
-                                  : null,
+                            AvatarEditable(
+                              rutaLocal: viewModel.fotoLocal,
+                              fotoUrl: viewModel.fotoUrl,
+                              estaCambiando: viewModel.estaCambiandoFoto,
+                              alTocar: _cambiarFoto,
                             ),
                             const SizedBox(height: 12),
                             Text(
