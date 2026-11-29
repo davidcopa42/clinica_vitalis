@@ -66,7 +66,7 @@ class CompletarPerfilViewModel extends ChangeNotifier {
         numeroAfiliado:
             obraSocial == obraSocialParticular ? '' : numeroAfiliado.trim(),
       );
-      await _perfilRepo.guardarPerfil(uid, paciente.toMap());
+      await _perfilRepo.guardarPerfil(uid, paciente);
       _estado = EstadoCarga.exito;
       return null;
     } catch (_) {

@@ -59,10 +59,9 @@ class LoginViewModel extends ChangeNotifier {
         return;
       }
 
-      final perfilExistente =
-          await _perfilRepo.cargarPerfilUsuario(usuario.uid);
+      final tienePerfil = await _perfilRepo.existePerfil(usuario.uid);
 
-      if (perfilExistente == null || perfilExistente.isEmpty) {
+      if (!tienePerfil) {
         _esNuevoUsuario = true;
         final pacienteNuevo = Paciente(
           uid: usuario.uid,
@@ -72,7 +71,7 @@ class LoginViewModel extends ChangeNotifier {
           telefono: usuario.telefono ?? '',
           obraSocial: '',
         );
-        await _perfilRepo.guardarPerfil(usuario.uid, pacienteNuevo.toMap());
+        await _perfilRepo.guardarPerfil(usuario.uid, pacienteNuevo);
       } else {
         _esNuevoUsuario = false;
       }

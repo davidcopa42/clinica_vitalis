@@ -28,17 +28,16 @@ class FakePerfilRepository implements PerfilRepository {
   }
 
   @override
-  Future<void> guardarPerfil(
-    String uid,
-    Map<String, dynamic> datosPerfil,
-  ) async {
+  Future<void> guardarPerfil(String uid, Paciente paciente) async {
+    final datosPerfil = paciente.toMap();
     guardados.add((uid, datosPerfil));
     if (errorAlGuardar != null) throw errorAlGuardar!;
     datos = {...?datos, ...datosPerfil};
   }
 
   @override
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid) async => datos;
+  Future<bool> existePerfil(String uid) async =>
+      await obtenerPerfil(uid) != null;
 }
 
 /// Repositorio de autenticacion falso que solo registra el cierre de sesion.

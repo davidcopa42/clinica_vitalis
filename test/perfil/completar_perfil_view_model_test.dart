@@ -13,17 +13,16 @@ class FakePerfilRepository implements PerfilRepository {
   Object? errorAlGuardar;
 
   @override
-  Future<void> guardarPerfil(
-    String uid,
-    Map<String, dynamic> datosPerfil,
-  ) async {
+  Future<void> guardarPerfil(String uid, Paciente paciente) async {
+    final datosPerfil = paciente.toMap();
     if (errorAlGuardar != null) throw errorAlGuardar!;
     uidGuardado = uid;
     datosGuardados = datosPerfil;
   }
 
   @override
-  Future<Map<String, dynamic>?> cargarPerfilUsuario(String uid) async => null;
+  Future<bool> existePerfil(String uid) async =>
+      await obtenerPerfil(uid) != null;
 
   @override
   Future<Paciente?> obtenerPerfil(String uid) async => null;
