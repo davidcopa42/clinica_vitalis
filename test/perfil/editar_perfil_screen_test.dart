@@ -11,11 +11,16 @@ import '../fakes/fake_auth_repository.dart';
 class FakePerfilRepository implements PerfilRepository {
   Map<String, dynamic>? guardado;
 
+  /// Si no es null, guardar lanza este error.
+  Object? errorAlGuardar;
+
   @override
   Future<void> guardarPerfil(
     String uid,
     Map<String, dynamic> datosPerfil,
   ) async {
+    final error = errorAlGuardar;
+    if (error != null) throw error;
     guardado = datosPerfil;
   }
 
@@ -135,5 +140,22 @@ void main() {
     await guardar(tester);
 
     expect(perfiles.guardado!['obraSocial'], 'Particular');
+  });
+
+  testWidgets('si falla guardar muestra un mensaje sin el error tecnico',
+      (tester) async {
+    await abrirEdicion(tester, pacienteOriginal);
+    perfiles.errorAlGuardar = Exception('permission-denied');
+
+    await guardar(tester);
+
+    expect(
+      find.text(
+        'No se pudo actualizar el perfil. '
+        'Revisá tu conexión e intentá de nuevo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('permission-denied'), findsNothing);
   });
 }

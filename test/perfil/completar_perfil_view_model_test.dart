@@ -124,12 +124,16 @@ void main() {
       expect(perfiles.datosGuardados!['fechaNacimiento'], isNull);
     });
 
-    test('si falla devuelve el mensaje de error', () async {
+    test('si falla devuelve un mensaje para el usuario, sin el error tecnico',
+        () async {
       perfiles.errorAlGuardar = Exception('sin permiso');
 
       final error = await guardar();
 
-      expect(error, 'Error al guardar el perfil: Exception: sin permiso');
+      expect(
+        error,
+        'No se pudo guardar el perfil. Revisá tu conexión e intentá de nuevo.',
+      );
       expect(guardando, [true, false]);
       expect(viewModel.estado, EstadoCarga.error);
     });

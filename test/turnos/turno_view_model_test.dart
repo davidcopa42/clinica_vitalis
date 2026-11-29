@@ -12,6 +12,7 @@ import 'package:clinica_vitalis/ui/turnos/view_models/turno_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../fakes/fake_borrador_repository.dart';
 import '../fakes/fake_recordatorio_repository.dart';
 import '../fakes/fake_turno_repository.dart';
 
@@ -469,6 +470,27 @@ void main() {
       final aviso = await viewModel.activarAvisos();
 
       expect(aviso, startsWith('Sin permiso no podemos avisarte.'));
+    });
+  });
+
+  group('borrador', () {
+    test('si falla guardar el borrador, la seleccion se aplica igual',
+        () async {
+      final borradores = FakeBorradorRepository()
+        ..errorAlGuardar = Exception('disco lleno');
+      final conError = TurnoViewModel(
+        repositorio: repositorio,
+        borradorRepository: borradores,
+        recordatorioRepository: recordatorios,
+        busDeEventos: busDeEventos,
+      );
+      await conError.cargar();
+
+      conError.seleccionarEspecialidad('Cardiología');
+      await pumpEventQueue();
+
+      expect(conError.especialidadSeleccionada, 'Cardiología');
+      conError.dispose();
     });
   });
 }

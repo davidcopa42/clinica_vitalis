@@ -11,11 +11,23 @@ class FakeConectividadRepository implements ConectividadRepository {
   final bool redInicial;
   final StreamController<bool> controlador = StreamController<bool>();
 
+  /// Si no es null, la verificación inicial lanza este error.
+  Object? errorAlVerificar;
+
+  /// Si no es null, la verificación inicial espera a que se complete.
+  Completer<bool>? verificacionPendiente;
+
   @override
   Stream<bool> get cambiosDeConexion => controlador.stream;
 
   @override
-  Future<bool> verificarConexion() async => redInicial;
+  Future<bool> verificarConexion() async {
+    final error = errorAlVerificar;
+    if (error != null) throw error;
+    final pendiente = verificacionPendiente;
+    if (pendiente != null) return pendiente.future;
+    return redInicial;
+  }
 }
 
 void main() {
@@ -85,5 +97,29 @@ void main() {
     await pumpEventQueue();
 
     expect(repositorio.controlador.hasListener, isFalse);
+  });
+
+  test('si falla la verificacion inicial, supone que hay conexion', () async {
+    repositorio = FakeConectividadRepository()
+      ..errorAlVerificar = Exception('sin plugin');
+    viewModel = ConectividadViewModel(repositorio: repositorio);
+    viewModelDescartado = false;
+    await pumpEventQueue();
+
+    expect(viewModel.hayConexion, isTrue);
+  });
+
+  test('si se descarta antes de la verificacion inicial, no avisa a nadie',
+      () async {
+    repositorio = FakeConectividadRepository()
+      ..verificacionPendiente = Completer<bool>();
+    viewModel = ConectividadViewModel(repositorio: repositorio);
+
+    viewModel.dispose();
+    viewModelDescartado = true;
+    repositorio.verificacionPendiente!.complete(false);
+    await pumpEventQueue();
+
+    expect(viewModel.hayConexion, isTrue);
   });
 }

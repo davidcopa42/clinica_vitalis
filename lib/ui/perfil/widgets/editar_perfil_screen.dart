@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/obra_social.dart';
 import '../../../domain/models/paciente.dart';
 import '../../core/formato.dart';
+import '../../core/mensajes_error.dart';
 import '../view_models/perfil_view_model.dart';
 import 'formulario_perfil.dart';
 import 'limites_fecha_nacimiento.dart';
@@ -114,10 +115,14 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
             const SnackBar(content: Text('Perfil actualizado correctamente')),
           );
         }
-      } catch (error) {
+      } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error al actualizar el perfil: $error')),
+            const SnackBar(
+              content: Text(
+                'No se pudo actualizar el perfil. $sugerenciaReintentar',
+              ),
+            ),
           );
         }
       } finally {

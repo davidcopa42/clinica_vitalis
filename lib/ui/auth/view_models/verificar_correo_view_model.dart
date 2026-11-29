@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/auth_repository.dart';
+import '../../core/mensajes_error.dart';
 
 /// Estado y lógica de la pantalla Verificar correo.
 ///
@@ -63,8 +64,11 @@ class VerificarCorreoViewModel extends ChangeNotifier {
       await _authRepo.enviarVerificacion();
       _iniciarTemporizadorReenvio();
       return null;
-    } catch (error) {
-      return 'Error al reenviar: $error';
+    } on AuthException catch (error) {
+      // El repositorio ya tradujo el error a un mensaje para el usuario.
+      return 'Error al reenviar: ${error.mensaje}';
+    } catch (_) {
+      return 'No se pudo reenviar el correo. $sugerenciaReintentar';
     }
   }
 
