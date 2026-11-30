@@ -7,17 +7,25 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:230767907758:android:89cfdb14b6f26fef6a2e3f",
+        "mobilesdk_app_id": "1:230767907758:android:a51b90a4889fd7646a2e3f",
         "android_client_info": {
-          "package_name": "com.example.clinica_vitalis.clinica_vitalis"
+          "package_name": "ar.edu.itu.clinicavitalis"
         }
       },
       "oauth_client": [
         {
-          "client_id": "230767907758-0lqfogcs311hpbk8q1qb4arms2m03c46.apps.googleusercontent.com",
+          "client_id": "230767907758-163rndt6r4afj14ip7kli9ef7h4eclln.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.clinica_vitalis.clinica_vitalis",
+            "package_name": "ar.edu.itu.clinicavitalis",
+            "certificate_hash": "33ebfea77fa9ed36ea0eaedc83224841fdb6233e"
+          }
+        },
+        {
+          "client_id": "230767907758-8ef1d4lq6g0e2u6phm59c54gai3cgb60.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ar.edu.itu.clinicavitalis",
             "certificate_hash": "9834627fd3601e0dfa3d17b11195a2d8e49fc424"
           }
         },
@@ -39,10 +47,62 @@
               "client_type": 3
             },
             {
-              "client_id": "230767907758-o03gioog3e7r4nt6jf4bi288l3o37muu.apps.googleusercontent.com",
+              "client_id": "230767907758-dmham2osl50elk3fiqeer32ber9ne2cf.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.clinicavitalis.clinicaVitalis"
+                "bundle_id": "ar.edu.itu.clinicavitalis"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230767907758:android:89cfdb14b6f26fef6a2e3f",
+        "android_client_info": {
+          "package_name": "com.example.clinica_vitalis.clinica_vitalis"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "230767907758-0lqfogcs311hpbk8q1qb4arms2m03c46.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clinica_vitalis.clinica_vitalis",
+            "certificate_hash": "9834627fd3601e0dfa3d17b11195a2d8e49fc424"
+          }
+        },
+        {
+          "client_id": "230767907758-j7jij6g92jms8urfibect29v1lm7dqtp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clinica_vitalis.clinica_vitalis",
+            "certificate_hash": "33ebfea77fa9ed36ea0eaedc83224841fdb6233e"
+          }
+        },
+        {
+          "client_id": "230767907758-eovbc4t682ngidfl8a32d4utdp2o5f1m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPM-92SJZ7kzZeCPRqAueE9L6-_y_-Wd8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "230767907758-eovbc4t682ngidfl8a32d4utdp2o5f1m.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "230767907758-dmham2osl50elk3fiqeer32ber9ne2cf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "ar.edu.itu.clinicavitalis"
               }
             }
           ]

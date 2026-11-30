@@ -20,7 +20,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.clinica_vitalis.clinica_vitalis"
+    namespace = "ar.edu.itu.clinicavitalis"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -31,7 +31,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.clinica_vitalis.clinica_vitalis"
+        applicationId = "ar.edu.itu.clinicavitalis"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
