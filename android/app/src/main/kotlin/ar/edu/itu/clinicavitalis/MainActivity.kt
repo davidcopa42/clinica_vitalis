@@ -1,4 +1,4 @@
-package com.example.clinica_vitalis.clinica_vitalis
+package ar.edu.itu.clinicavitalis
 
 import io.flutter.embedding.android.FlutterActivity
 

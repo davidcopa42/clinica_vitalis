@@ -51,23 +51,23 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCPM-92SJZ7kzZeCPRqAueE9L6-_y_-Wd8',
-    appId: '1:230767907758:android:89cfdb14b6f26fef6a2e3f',
+    appId: '1:230767907758:android:a51b90a4889fd7646a2e3f',
     messagingSenderId: '230767907758',
     projectId: 'clinica-vitalis-3dcfa',
     storageBucket: 'clinica-vitalis-3dcfa.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCbqUZAQon4SAQ7dDV7aw4xanp3tRShhFI',
-    appId: '1:230767907758:ios:f527318f9296ccf66a2e3f',
+    appId: '1:230767907758:ios:0deb37c3370b53c66a2e3f',
     messagingSenderId: '230767907758',
     projectId: 'clinica-vitalis-3dcfa',
     storageBucket: 'clinica-vitalis-3dcfa.firebasestorage.app',
+    androidClientId:
+        '230767907758-0lqfogcs311hpbk8q1qb4arms2m03c46.apps.googleusercontent.com',
     iosClientId:
-        '230767907758-o03gioog3e7r4nt6jf4bi288l3o37muu.apps.googleusercontent.com',
-    iosBundleId: 'com.example.clinicavitalis.clinicaVitalis',
+        '230767907758-dmham2osl50elk3fiqeer32ber9ne2cf.apps.googleusercontent.com',
+    iosBundleId: 'ar.edu.itu.clinicavitalis',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyCbqUZAQon4SAQ7dDV7aw4xanp3tRShhFI',
     appId: '1:230767907758:ios:f527318f9296ccf66a2e3f',

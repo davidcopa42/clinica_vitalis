@@ -48,14 +48,27 @@ La versión sale de `pubspec.yaml` (`version: 1.0.0+1`):
 
 ## 5. Identificador de la app (`applicationId`)
 
-Hoy es `com.example.clinica_vitalis.clinica_vitalis`, el de la plantilla de Flutter. Google Play no acepta identificadores que empiecen con `com.example`.
+Es `ar.edu.itu.clinicavitalis`, en Android (`applicationId` y `namespace` en `android/app/build.gradle.kts`) y en iOS (bundle ID en `ios/Runner.xcodeproj/project.pbxproj`). No es el nombre visible: ese es "Clínica Vitalis" (`android:label` y `CFBundleDisplayName`).
 
-Para cambiarlo hay que tocar Firebase, porque `android/app/google-services.json` está registrado con ese identificador:
+**No se puede cambiar una vez publicada la app**: para Google Play, otro identificador es otra app. Antes se usaba el de la plantilla de Flutter (`com.example...`), que Google Play no acepta.
 
-1. En la consola de Firebase, agregar una app Android con el identificador nuevo, por ejemplo `ar.edu.itu.clinicavitalis`.
+Si alguna vez hay que cambiarlo, el orden importa. Primero va Firebase, porque `google-services.json` solo funciona con identificadores registrados; si no, el build falla con *"No matching client found for package name"*:
+
+1. En la consola de Firebase, agregar una app Android y una iOS con el identificador nuevo.
 2. Correr `flutterfire configure` para regenerar `android/app/google-services.json` y `lib/firebase_options.dart`.
-3. Cambiar `applicationId` y `namespace` en `android/app/build.gradle.kts`, y mover `MainActivity.kt` al paquete nuevo.
-4. Cargar en Firebase la huella SHA-1 de la clave de release (`keytool -list -v -keystore ...`), para que funcione el inicio de sesión con Google.
+3. Recién después, cambiar el identificador en Gradle y en Xcode, y mover `MainActivity.kt` al paquete nuevo.
+
+### Huellas SHA-1 para el inicio de sesión con Google
+
+Firebase solo deja iniciar sesión con Google desde una app firmada con una clave cuya huella esté cargada. Cada integrante del equipo tiene su propia clave de debug, así que **cada uno tiene que cargar la suya**. Si falta, el login con Google falla con `ApiException: 10`.
+
+1. Obtener la huella (desde `android/`):
+   ```bash
+   ./gradlew :app:signingReport
+   ```
+   Copiar el `SHA1` y el `SHA-256` de la variante `debug`. Para publicar, cargar también los de la clave de release (`keytool -list -v -keystore <ruta.jks> -alias clinica_vitalis`).
+2. En la consola de Firebase: Configuración del proyecto → app Android `ar.edu.itu.clinicavitalis` → **Agregar huella digital**.
+3. Volver a descargar `google-services.json` (o correr `flutterfire configure`) y commitearlo.
 
 ## 6. Pruebas en un teléfono real
 
