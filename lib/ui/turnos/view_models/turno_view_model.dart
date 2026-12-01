@@ -19,15 +19,23 @@ class TurnoViewModel extends ChangeNotifier {
     required BorradorRepository borradorRepository,
     required RecordatorioRepository recordatorioRepository,
     required BusDeEventos busDeEventos,
+    DateTime Function()? ahora,
   })  : _repositorio = repositorio,
         _borradorRepository = borradorRepository,
         _recordatorioRepository = recordatorioRepository,
-        _busDeEventos = busDeEventos;
+        _busDeEventos = busDeEventos,
+        _ahora = ahora ?? DateTime.now;
+
+  /// Cuánto antes del turno llega el recordatorio.
+  static const _anticipacionDelAviso = Duration(hours: 24);
 
   final TurnoRepository _repositorio;
   final BorradorRepository _borradorRepository;
   final RecordatorioRepository _recordatorioRepository;
   final BusDeEventos _busDeEventos;
+
+  /// Devuelve la fecha y hora actual. Los tests pasan una fija.
+  final DateTime Function() _ahora;
 
   EstadoCarga _estado = EstadoCarga.inicial;
   List<Profesional> _profesionales = [];
@@ -167,7 +175,10 @@ class TurnoViewModel extends ChangeNotifier {
     guardarBorrador();
   }
 
-  /// Valida y guarda el turno, y programa su recordatorio.
+  /// Valida y guarda el turno.
+  ///
+  /// No programa el recordatorio: eso pasa solo si el paciente lo pide con
+  /// [activarAvisos].
   ///
   /// Devuelve el turno guardado, o null si no se pudo guardar.
   Future<Turno?> confirmar(Paciente paciente) async {
@@ -218,32 +229,40 @@ class TurnoViewModel extends ChangeNotifier {
       if (!_descartado) notifyListeners();
     }
 
-    await _programarRecordatorio(turnoGuardado);
     return turnoGuardado;
   }
 
-  Future<void> _programarRecordatorio(Turno turno) async {
-    try {
-      await _recordatorioRepository.programarRecordatorio(turno);
-    } catch (_) {
-      // El turno ya quedó guardado; sin recordatorio sigue siendo válido.
-    }
-  }
-
-  /// Pide permiso para los recordatorios y devuelve el aviso para mostrar.
+  /// Programa el recordatorio de [turno] cuando el paciente lo pide, y
+  /// devuelve el aviso para mostrar.
   ///
-  /// Si no se otorga, la app sigue funcionando sin recordatorios.
-  Future<String> activarAvisos() async {
+  /// Si faltan 24 horas o menos para el turno, no pide permiso ni programa
+  /// nada, porque el aviso ya no llegaría un día antes. Si no hay permiso o
+  /// no se puede programar, la app sigue funcionando sin recordatorio.
+  Future<String> activarAvisos(Turno turno) async {
+    final momentoDelAviso = turno.fechaHora.subtract(_anticipacionDelAviso);
+    if (!momentoDelAviso.isAfter(_ahora())) {
+      return 'Tu turno es en menos de 24 horas, así que no podemos avisarte '
+          'un día antes. Lo podés ver en Mis turnos.';
+    }
+
     bool otorgado;
     try {
       otorgado = await _recordatorioRepository.pedirPermiso();
     } catch (_) {
       otorgado = false;
     }
-    return otorgado
-        ? 'Listo, te avisamos un día antes del turno.'
-        : 'Sin permiso no podemos avisarte. '
-            'Igual podés ver el turno en Mis turnos.';
+    if (!otorgado) {
+      return 'Sin permiso no podemos avisarte. '
+          'Igual podés ver el turno en Mis turnos.';
+    }
+
+    try {
+      await _recordatorioRepository.programarRecordatorio(turno);
+    } catch (_) {
+      return 'No pudimos programar el aviso. '
+          'Igual podés ver el turno en Mis turnos.';
+    }
+    return 'Listo, te avisamos un día antes del turno.';
   }
 
   /// Restaura del borrador lo que siga siendo válido, en orden:

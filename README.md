@@ -42,6 +42,7 @@ Aplicación móvil desarrollada en Flutter para la gestión de turnos y servicio
 ### Notificaciones de recordatorio
 - Se programan con `flutter_local_notifications` para 24 horas antes del turno, en el canal **Recordatorios de turnos**. Se usa una alarma inexacta (`inexactAllowWhileIdle`), así que no hace falta el permiso de alarmas exactas.
 - El permiso de notificaciones (Android 13 o superior) se pide en contexto, con el botón **Avisarme un día antes** de la pantalla Turno confirmado. Si el usuario lo niega, la app sigue funcionando.
+- El recordatorio se programa **solo** cuando el paciente toca ese botón, no al confirmar el turno. Si faltan 24 horas o menos para el turno, no se pide el permiso ni se programa nada, y se le explica que ya no se le puede avisar un día antes.
 - Al cancelar un turno, también se cancela su recordatorio.
 - **Al tocar la notificación, la app abre directamente Mis turnos.** Cada recordatorio lleva el payload `mis_turnos`:
   - Con la app abierta o en segundo plano, el toque llega por `onDidReceiveNotificationResponse` y `NotificacionesService` lo emite en el stream `toques`.
