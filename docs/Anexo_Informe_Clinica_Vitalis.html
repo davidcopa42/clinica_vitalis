@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anexo al informe técnico - Clínica Vitalis</title>
+<!--
+  Fuente editable del anexo. Para regenerar el PDF desde la raíz del proyecto:
+  "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless
+    --no-pdf-header-footer --print-to-pdf="docs\Anexo_Informe_Clinica_Vitalis.pdf"
+    docs\Anexo_Informe_Clinica_Vitalis.html
+-->
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #1d2329;
+    margin: 0;
+  }
+  header.portada {
+    border-bottom: 2px solid #1f5f8b;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .institucion { font-size: 9pt; letter-spacing: .04em; color: #4a5560; text-transform: uppercase; }
+  h1 { font-size: 21pt; margin: 6px 0 2px; color: #1f5f8b; }
+  .subtitulo { font-size: 12.5pt; margin: 0 0 8px; }
+  .datos { font-size: 9.5pt; color: #333; margin: 0; padding: 0; list-style: none; }
+  .datos li { margin: 1px 0; }
+  h2 {
+    font-size: 13.5pt; color: #1f5f8b; margin: 20px 0 6px;
+    border-bottom: 1px solid #c9d6e0; padding-bottom: 3px;
+    break-after: avoid;
+  }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 5px 0 7px; }
+  ul { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 9pt;
+    background: #eef2f5; padding: 0 3px; border-radius: 2px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.3pt; }
+  th, td { border: 1px solid #c9d6e0; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e4edf4; font-weight: 600; }
+  tr { break-inside: avoid; }
+  td.num { text-align: right; white-space: nowrap; }
+  .nota {
+    border-left: 3px solid #1f5f8b; background: #f2f6f9;
+    padding: 6px 10px; margin: 8px 0 10px; font-size: 9.8pt;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+    background: #f4f6f8; border: 1px solid #d9e1e7; padding: 8px 10px;
+    white-space: pre-wrap; margin: 6px 0 10px; break-inside: avoid;
+  }
+  .estado { white-space: nowrap; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="institucion">Instituto Tecnológico Universitario — Universidad Nacional de Cuyo</div>
+  <h1>Clínica Vitalis</h1>
+  <p class="subtitulo">Anexo al informe técnico de refactoring a MVVM: cambios posteriores al 27 de noviembre de 2026</p>
+  <ul class="datos">
+    <li><strong>Materia:</strong> Programación de Aplicaciones para Celulares</li>
+    <li><strong>Complementa a:</strong> <code>docs/Informe_Refactoring_MVVM_Clinica_Vitalis.pdf</code> (27/11/2026)</li>
+    <li><strong>Período que cubre:</strong> PR #16 a #24 (29/11/2026 al 1/12/2026)</li>
+    <li><strong>Fecha:</strong> 1 de diciembre de 2026</li>
+  </ul>
+</header>
+
+<h2>1. Para qué sirve este anexo</h2>
+<p>
+  El informe técnico describe el proyecto hasta la integración de la rama
+  <code>refactor/mvvm-clean-code</code> (PR #14 y #15, 27/11/2026). Desde entonces el equipo unió a
+  <code>main</code> los PR #16 a #23, y el PR #24 quedó abierto para revisión.
+</p>
+<p>
+  Este anexo <strong>no reemplaza al informe</strong>. Hace tres cosas: actualiza las métricas
+  (sección 2), corrige los datos del informe que ya no son ciertos (sección 3) y resume lo que se
+  incorporó después (sección 4). Se respetaron los mismos criterios del informe: pasos chicos, un
+  commit por cambio y, para cada corrección de comportamiento, primero un test en rojo.
+</p>
+
+<h2>2. Métricas actualizadas</h2>
+<p>
+  "Informe" es el valor publicado el 27/11. "Hoy" se midió el 1/12 sobre la rama <code>turnos</code>, que
+  es <code>main</code> más los cambios del PR #24, con los mismos comandos que usa el informe.
+</p>
+<table>
+  <tr><th>Indicador</th><th>Informe (27/11)</th><th>Hoy (1/12)</th><th>Motivo del cambio</th></tr>
+  <tr><td>Tests que pasan con <code>flutter test</code></td><td class="num">295</td><td class="num">350</td><td>Pruebas de la foto de perfil, errores asincrónicos, descarte de ViewModels, recordatorio, Editar perfil y contraseña.</td></tr>
+  <tr><td>Archivos en <code>test/</code></td><td class="num">41</td><td class="num">45</td><td>Tests de la foto de perfil y de la regla de contraseña, y los fakes compartidos de borradores y de foto de perfil.</td></tr>
+  <tr><td>Archivos Dart en <code>lib/</code></td><td class="num">84</td><td class="num">94</td><td>Foto de perfil (servicio, repositorio, modelo y widgets), mensajes de error, regla de contraseña y datos del formulario de perfil.</td></tr>
+  <tr><td>Repositorios con contrato <code>abstract class</code></td><td class="num">7</td><td class="num">8</td><td>Se suma <code>FotoPerfilRepository</code> (PR #20).</td></tr>
+  <tr><td>ViewModels que importan <code>material.dart</code></td><td class="num">0</td><td class="num">0</td><td>Sin cambios.</td></tr>
+  <tr><td>Avisos de <code>flutter analyze</code></td><td class="num">0</td><td class="num">0</td><td>Sin cambios.</td></tr>
+  <tr><td>Archivos revisados por <code>dart format .</code></td><td class="num">125</td><td class="num">139</td><td>0 cambios pendientes en los dos casos.</td></tr>
+</table>
+
+<h2>3. Correcciones al informe original</h2>
+<p>Estos datos del informe cambiaron con trabajo posterior. Donde el informe dice lo de la columna del medio, hay que leer lo de la derecha.</p>
+<table>
+  <tr><th style="width:17%">Sección del informe</th><th style="width:36%">Dice</th><th>Ahora</th></tr>
+  <tr>
+    <td>1, 6 y 7</td>
+    <td>295 tests en verde.</td>
+    <td>350 tests en verde (sección 2 de este anexo).</td>
+  </tr>
+  <tr>
+    <td>6 — Corrección posterior: el <code>applicationId</code></td>
+    <td>Se volvió al package registrado en Firebase (<code>com.example.clinica_vitalis.clinica_vitalis</code>, commit 1f42813).</td>
+    <td>Desde el PR #22 (784f87f) la app usa <code>ar.edu.itu.clinicavitalis</code>. Esta vez el orden fue el que recomendaba el informe: primero se registraron en Firebase las apps Android e iOS con el identificador nuevo (huellas SHA-1 de las claves de debug del equipo y SHA-256), <code>flutterfire configure</code> regeneró <code>google-services.json</code> y <code>firebase_options.dart</code>, y después se cambiaron Gradle, el paquete de <code>MainActivity</code> y el bundle ID de iOS.</td>
+  </tr>
+  <tr>
+    <td>3 — tabla de la Fase B (<code>RecordatorioRepository</code>), 5 — bug 11 y 6 — función "Pedir el permiso de notificaciones con un botón"</td>
+    <td><code>TurnoViewModel.confirmar</code> programa el recordatorio al guardar el turno; el botón "Avisarme un día antes" solo pide el permiso.</td>
+    <td>Desde el PR #24 (a0aea59) <code>confirmar</code> ya no programa nada. <code>activarAvisos(turno)</code> programa el recordatorio solo si el paciente toca el botón, faltan más de 24 horas y se otorgó el permiso. Si faltan 24 horas o menos lo explica sin pedir permiso. El criterio del bug 11 se mantiene: si programar falla, el turno sigue guardado y el mensaje no promete un aviso que no va a llegar.</td>
+  </tr>
+  <tr>
+    <td>4 — Número mágico</td>
+    <td>Las longitudes mínimas de contraseña (6 y 8) pasan a constantes con nombre.</td>
+    <td>Desde el PR #24 (eaccba5) hay una sola regla, <code>longitudMinimaContrasena = 8</code> en <code>lib/ui/core/regla_contrasena.dart</code>, usada por el login y por el registro. Antes el login aceptaba 6 caracteres.</td>
+  </tr>
+  <tr>
+    <td>7 — Cumplimiento del estándar MVVM</td>
+    <td>Repositorios con contrato: cumple (7 de 7).</td>
+    <td>Cumple (8 de 8).</td>
+  </tr>
+  <tr>
+    <td>7 — Pendientes conocidos</td>
+    <td>Registrar en Firebase un <code>applicationId</code> propio.</td>
+    <td><span class="estado">Resuelto</span> en el PR #22.</td>
+  </tr>
+  <tr>
+    <td>7 — Pendientes conocidos</td>
+    <td>Revisar el manejo de errores de <code>PerfilViewModel</code>.</td>
+    <td><span class="estado">Parcial.</span> Guardar los cambios del perfil ahora devuelve un mensaje para el paciente (PR #24). Cargar el perfil todavía ignora el error y la pantalla muestra "No hay datos de perfil" sin botón para reintentar.</td>
+  </tr>
+</table>
+
+<h2>4. Cambios incorporados después del informe</h2>
+<table>
+  <tr><th style="width:7%">PR</th><th style="width:11%">Unido</th><th style="width:27%">Título</th><th>Qué cambió</th></tr>
+  <tr><td>#16</td><td>29/11</td><td>Mejorar la configuración de Claude Code para el equipo</td><td><code>CLAUDE.md</code> corregido (quién crea los ViewModels, uso de <code>BusDeEventos</code>). Skills de la cátedra más precisas. <code>/verificar-entrega</code> y <code>/auditar-mvvm</code> pasan a ejecutarse solo a pedido. <code>.claude/settings.json</code> impide editar los archivos generados de <code>linux/</code>, <code>macos/</code> y <code>windows/</code>.</td></tr>
+  <tr><td>#17</td><td>29/11</td><td>Proteger los errores asincrónicos y preparar iOS</td><td><code>SintomasViewModel</code> y <code>ConectividadViewModel</code> no avisan a la pantalla después de <code>dispose</code>. Un fallo al guardar un borrador no rompe el formulario. Completar perfil, Editar perfil y Verificar correo muestran un mensaje para el paciente en lugar del error técnico (<code>lib/ui/core/mensajes_error.dart</code>). Firebase se inicializa con <code>DefaultFirebaseOptions.currentPlatform</code> y se quita <code>SCHEDULE_EXACT_ALARM</code> del manifiesto.</td></tr>
+  <tr><td>#18</td><td>29/11</td><td>Corregir los hooks y sumar el revisor de la grilla EGI</td><td>Correcciones de los hooks de Claude Code que salieron de la revisión del PR #16, y el subagente de solo lectura <code>revisor-grilla</code>, que evalúa el proyecto contra los 18 criterios de la grilla.</td></tr>
+  <tr><td>#19</td><td>29/11</td><td>Configurar la firma de release y documentar la publicación</td><td>El release se firma con <code>android/key.properties</code> si existe (si no, con la clave de debug, para que todos puedan compilar). Plantilla <code>key.properties.example</code> sin datos reales, nombre visible "Clínica Vitalis" y guía <code>docs/publicacion.md</code>.</td></tr>
+  <tr><td>#20</td><td>29/11</td><td>Agregar la foto de perfil con la cámara o la galería</td><td><code>FotoPerfilService</code> (<code>image_picker</code>, copia la foto a la carpeta de la app) y el contrato <code>FotoPerfilRepository</code> con su implementación local: traduce los errores del plugin y avisa cada cambio por un stream. <code>InicioViewModel</code> escucha ese stream para actualizar el avatar. Textos de permiso de cámara y fotos en iOS.</td></tr>
+  <tr><td>#21</td><td>29/11</td><td>Usar <code>Paciente</code> en <code>PerfilRepository</code> y traducir sus errores</td><td><code>existePerfil</code> reemplaza a <code>cargarPerfilUsuario</code>; <code>guardarPerfil</code> recibe un <code>Paciente</code> y la conversión a <code>Map</code> la hace el repositorio. Los errores de Firestore se traducen a <code>PerfilException</code> (sin conexión, sin permiso o genérico).</td></tr>
+  <tr><td>#22</td><td>30/11</td><td>Usar el <code>applicationId</code> propio <code>ar.edu.itu.clinicavitalis</code></td><td>Ver la corrección de la sección 3.</td></tr>
+  <tr><td>#23</td><td>30/11</td><td>No avisar a pantallas ya cerradas en Historia clínica y Turnos</td><td>Ver 4.1.</td></tr>
+  <tr><td>#24</td><td>Abierto</td><td>Recordatorio a pedido, Editar perfil en su ViewModel, contraseña de 8 y comentarios <code>///</code></td><td>Ver 4.2.</td></tr>
+</table>
+
+<h3>4.1. PR #23: avisos a pantallas ya cerradas (sombrero de corregir)</h3>
+<p>
+  Si el paciente volvía atrás antes de que terminara una carga, el ViewModel llamaba a
+  <code>notifyListeners()</code> después de su <code>dispose()</code>, y en modo debug aparecía
+  "was used after being disposed". El caso más fácil de ver era Historia clínica, cuyo repositorio
+  simulado tarda un segundo.
+</p>
+<ul>
+  <li><strong>Tests en rojo primero:</strong> seis pruebas que empiezan la operación, descartan el ViewModel enseguida y esperan a que termine. Las seis fallaban con ese error.</li>
+  <li><strong>Corrección:</strong> el mismo patrón que ya usaba <code>SintomasViewModel</code>. <code>HistoriaClinicaViewModel</code>, <code>MisTurnosViewModel</code> y <code>TurnoViewModel</code> marcan <code>_descartado</code> en <code>dispose()</code> y no avisan después de un <code>await</code> si ya fueron descartados. El turno se guarda y la cancelación se completa igual; solo se saltea el aviso.</li>
+  <li><strong>Commits:</strong> uno por ViewModel (a1cf461, d01d668, ac2adb2).</li>
+</ul>
+
+<h3>4.2. PR #24: cuatro mejoras en commits separados</h3>
+<table>
+  <tr><th style="width:25%">Cambio</th><th style="width:16%">Sombrero</th><th>Detalle</th></tr>
+  <tr>
+    <td>Recordatorio solo a pedido (a0aea59)</td>
+    <td>Corregir</td>
+    <td>Lo descrito en la sección 3. Para probar el límite de 24 horas, <code>TurnoViewModel</code> recibe un reloj opcional: la app usa la hora real y los tests una hora fija. Se prueban los casos de menos de 24 horas, justo 24 horas y 24 horas y un minuto.</td>
+  </tr>
+  <tr>
+    <td>Guardado de Editar perfil en <code>PerfilViewModel</code> (7b5424c)</td>
+    <td>Refactorizar (más un bug encontrado en el camino)</td>
+    <td><code>guardarCambios</code> arma el <code>Paciente</code> (recorta espacios, conserva la fecha si no se eligió otra, deja vacío el afiliado con Particular), expone <code>estaGuardando</code> y devuelve el mensaje de error. <code>DatosFormularioPerfil</code> agrupa los datos para no pasar siete parámetros sueltos. Un test nuevo mostró que, si la pantalla se cerraba mientras guardaba, la recarga posterior fallaba y se informaba un error aunque el perfil se hubiera guardado; también se corrigió.</td>
+  </tr>
+  <tr>
+    <td>Contraseña mínima de 8 (eaccba5)</td>
+    <td>Corregir (cambio de comportamiento aprobado)</td>
+    <td>Lo descrito en la sección 3. Una cuenta con una contraseña de 6 o 7 caracteres ya no pasa la validación del login, aunque el registro ya exigía 8.</td>
+  </tr>
+  <tr>
+    <td>Comentarios <code>///</code> (d1aca0b)</td>
+    <td>Refactorizar</td>
+    <td>Las 20 clases públicas de <code>lib/ui/</code> y <code>lib/data/</code> que no tenían doc comment ahora explican qué hacen. Se movió a la clase <code>ConectividadConPlus</code> un comentario que estaba sobre la función equivocada.</td>
+  </tr>
+</table>
+
+<h2>5. Validación al 1 de diciembre de 2026</h2>
+<p>Se repitió la verificación de la sección 7 del informe sobre la rama <code>turnos</code>:</p>
+<pre>$ dart format .
+Formatted 139 files (0 changed)
+
+$ flutter analyze
+No issues found!
+
+$ flutter test
++350: All tests passed!
+
+$ flutter build apk --debug
+Running Gradle task 'assembleDebug'...
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+</pre>
+
+<h2>6. Pendientes conocidos (actualizados)</h2>
+<ul>
+  <li><strong>Pruebas en un teléfono real:</strong> las tablas de la sección 6 de <code>docs/publicacion.md</code> siguen vacías. Para el flujo del recordatorio hay que pedir un turno con más de 24 horas de anticipación, porque con menos la app ya no lo programa (PR #24).</li>
+  <li><strong>Errores al cargar el perfil:</strong> <code>PerfilViewModel.cargarPerfil</code> todavía ignora el error (sección 3).</li>
+  <li><strong>iOS:</strong> las notificaciones se inicializan solo para Android (falta <code>DarwinInitializationSettings</code> y el pedido de permiso), y el inicio de sesión con Google no tiene el URL scheme en <code>Info.plist</code>. Hay que confirmarlo en un simulador.</li>
+  <li><strong>SQL de <code>BaseDatosService</code>:</strong> sigue sin pruebas contra una base real en memoria (requiere <code>sqflite_common_ffi</code>).</li>
+  <li><strong>WorkManager y el toque de notificaciones:</strong> su lógica está probada en el repositorio y en el ViewModel, pero el comportamiento en Android se verifica en un dispositivo.</li>
+</ul>
+
+</body>
+</html>
