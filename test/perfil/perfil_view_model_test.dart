@@ -4,6 +4,7 @@ import 'package:clinica_vitalis/data/repositories/perfil_repository.dart';
 import 'package:clinica_vitalis/domain/models/origen_foto.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/domain/models/usuario_autenticado.dart';
+import 'package:clinica_vitalis/ui/perfil/view_models/datos_formulario_perfil.dart';
 import 'package:clinica_vitalis/ui/perfil/view_models/perfil_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -195,6 +196,134 @@ void main() {
         throwsException,
       );
       expect(perfiles.uidsCargados, isEmpty);
+    });
+  });
+
+  group('guardarCambios', () {
+    final original = Paciente(
+      uid: 'uid-1',
+      nombre: 'Ana',
+      apellido: 'López',
+      correo: 'ana@test.com',
+      fechaNacimiento: DateTime(1990, 5, 12),
+      obraSocial: 'OSDE',
+      numeroAfiliado: '9876',
+    );
+
+    DatosFormularioPerfil datos({
+      String obraSocial = 'OSDE',
+      DateTime? fechaNacimiento,
+    }) {
+      return DatosFormularioPerfil(
+        nombre: '  Ana María ',
+        apellido: ' López ',
+        dni: ' 30111222 ',
+        fechaNacimiento: fechaNacimiento,
+        telefono: ' 2615551234 ',
+        obraSocial: obraSocial,
+        numeroAfiliado: ' 1234 ',
+      );
+    }
+
+    test('arma el paciente sin espacios de mas, lo guarda y lo recarga',
+        () async {
+      final error = await viewModel.guardarCambios('uid-1', original, datos());
+
+      expect(error, isNull);
+      final (uidGuardado, guardado) = perfiles.guardados.single;
+      expect(uidGuardado, 'uid-1');
+      expect(guardado['nombre'], 'Ana María');
+      expect(guardado['apellido'], 'López');
+      expect(guardado['dni'], '30111222');
+      expect(guardado['telefono'], '2615551234');
+      expect(guardado['obraSocial'], 'OSDE');
+      expect(guardado['numeroAfiliado'], '1234');
+      expect(guardado['correo'], 'ana@test.com');
+      expect(viewModel.paciente!.nombre, 'Ana María');
+    });
+
+    test('si no se eligio otra fecha conserva la anterior', () async {
+      await viewModel.guardarCambios('uid-1', original, datos());
+
+      final guardado = Paciente.fromMap(perfiles.guardados.single.$2);
+      expect(guardado.fechaNacimiento, DateTime(1990, 5, 12));
+    });
+
+    test('si se eligio otra fecha guarda la nueva', () async {
+      await viewModel.guardarCambios(
+        'uid-1',
+        original,
+        datos(fechaNacimiento: DateTime(1991, 1, 2)),
+      );
+
+      final guardado = Paciente.fromMap(perfiles.guardados.single.$2);
+      expect(guardado.fechaNacimiento, DateTime(1991, 1, 2));
+    });
+
+    test('con Particular guarda el numero de afiliado vacio', () async {
+      await viewModel.guardarCambios(
+        'uid-1',
+        original,
+        datos(obraSocial: 'Particular'),
+      );
+
+      expect(perfiles.guardados.single.$2['numeroAfiliado'], '');
+    });
+
+    test('avisa que esta guardando mientras guarda y despues deja de hacerlo',
+        () async {
+      final estadosDeGuardado = <bool>[];
+      viewModel.addListener(
+        () => estadosDeGuardado.add(viewModel.estaGuardando),
+      );
+
+      await viewModel.guardarCambios('uid-1', original, datos());
+
+      expect(estadosDeGuardado.first, isTrue);
+      expect(estadosDeGuardado.last, isFalse);
+      expect(viewModel.estaGuardando, isFalse);
+    });
+
+    test('si falla devuelve un mensaje sin el error tecnico', () async {
+      perfiles.errorAlGuardar = Exception('permission-denied');
+
+      final error = await viewModel.guardarCambios('uid-1', original, datos());
+
+      expect(error, startsWith('No se pudo actualizar el perfil.'));
+      expect(error, isNot(contains('permission-denied')));
+      expect(viewModel.estaGuardando, isFalse);
+    });
+
+    test('si se descarta antes de terminar de guardar, no avisa a nadie',
+        () async {
+      final guardado = viewModel.guardarCambios('uid-1', original, datos());
+      viewModel.dispose();
+      // El tearDown lo vuelve a descartar: se reemplaza por uno nuevo.
+      addTearDown(() => crearViewModel());
+
+      await expectLater(guardado, completion(isNull));
+    });
+  });
+
+  group('obraSocialParaEditar', () {
+    Paciente conObraSocial(String? obraSocial) => Paciente(
+          uid: 'uid-1',
+          nombre: 'Ana',
+          apellido: 'López',
+          correo: 'ana@test.com',
+          obraSocial: obraSocial,
+        );
+
+    test('deja una obra social conocida', () {
+      expect(viewModel.obraSocialParaEditar(conObraSocial('OSDE')), 'OSDE');
+    });
+
+    test('sin obra social o con una desconocida propone Particular', () {
+      expect(viewModel.obraSocialParaEditar(conObraSocial(null)), 'Particular');
+      expect(
+        viewModel.obraSocialParaEditar(conObraSocial('Otra prepaga')),
+        'Particular',
+      );
     });
   });
 

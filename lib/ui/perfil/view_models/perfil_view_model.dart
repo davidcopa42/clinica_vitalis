@@ -5,6 +5,8 @@ import 'package:clinica_vitalis/domain/models/obra_social.dart';
 import 'package:clinica_vitalis/domain/models/origen_foto.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/ui/core/formato.dart';
+import 'package:clinica_vitalis/ui/core/mensajes_error.dart';
+import 'package:clinica_vitalis/ui/perfil/view_models/datos_formulario_perfil.dart';
 import 'package:flutter/foundation.dart';
 
 /// Estado y lógica de la pantalla Mi perfil y de Editar perfil.
@@ -17,6 +19,7 @@ class PerfilViewModel extends ChangeNotifier {
   bool _estaCargando = false;
   String? _fotoLocal;
   bool _estaCambiandoFoto = false;
+  bool _estaGuardando = false;
 
   /// Si ya se llamó a [dispose]. La cámara puede quedar abierta un rato, y
   /// al volver no hay que avisar a una pantalla que ya no existe.
@@ -43,6 +46,9 @@ class PerfilViewModel extends ChangeNotifier {
 
   /// Si se está abriendo la cámara o guardando la foto.
   bool get estaCambiandoFoto => _estaCambiandoFoto;
+
+  /// Si se están guardando los cambios de Editar perfil.
+  bool get estaGuardando => _estaGuardando;
 
   /// Correo de la cuenta para mostrar.
   String get correoActual =>
@@ -80,6 +86,9 @@ class PerfilViewModel extends ChangeNotifier {
       (texto == null || texto.isEmpty) ? _sinDato : texto;
 
   Future<void> cargarPerfil(String uid) async {
+    // Puede llamarse después de guardar, con la pantalla ya cerrada.
+    if (_descartado) return;
+
     if (_paciente == null) {
       _estaCargando = true;
       notifyListeners();
@@ -92,7 +101,7 @@ class PerfilViewModel extends ChangeNotifier {
       // Se conservan los datos anteriores; la pantalla no muestra error.
     } finally {
       _estaCargando = false;
-      notifyListeners();
+      if (!_descartado) notifyListeners();
     }
   }
 
@@ -100,6 +109,56 @@ class PerfilViewModel extends ChangeNotifier {
   Future<void> actualizarPerfil(String uid, Paciente actualizado) async {
     await _perfilRepo.guardarPerfil(uid, actualizado);
     await cargarPerfil(uid);
+  }
+
+  /// Obra social para precargar en Editar perfil: la del [paciente] si está
+  /// en la lista, o Particular si no tiene o es una que ya no se ofrece.
+  String obraSocialParaEditar(Paciente paciente) {
+    final obraSocial = paciente.obraSocial ?? obraSocialParticular;
+    return obrasSocialesDisponibles.contains(obraSocial)
+        ? obraSocial
+        : obraSocialParticular;
+  }
+
+  /// Arma el perfil editado a partir de [original] y de lo escrito en el
+  /// formulario, lo guarda y lo vuelve a cargar.
+  ///
+  /// Recorta los espacios de los textos, conserva la fecha de nacimiento
+  /// anterior si no se eligió otra y deja vacío el número de afiliado si la
+  /// obra social es Particular.
+  ///
+  /// Devuelve null si salió bien, o el mensaje de error para mostrar.
+  Future<String?> guardarCambios(
+    String uid,
+    Paciente original,
+    DatosFormularioPerfil datos,
+  ) async {
+    _estaGuardando = true;
+    notifyListeners();
+
+    try {
+      await actualizarPerfil(
+        uid,
+        original.copyWith(
+          nombre: datos.nombre.trim(),
+          apellido: datos.apellido.trim(),
+          dni: datos.dni.trim(),
+          // Si es null, copyWith conserva la fecha anterior.
+          fechaNacimiento: datos.fechaNacimiento,
+          telefono: datos.telefono.trim(),
+          obraSocial: datos.obraSocial,
+          numeroAfiliado: datos.obraSocial == obraSocialParticular
+              ? ''
+              : datos.numeroAfiliado.trim(),
+        ),
+      );
+      return null;
+    } catch (_) {
+      return 'No se pudo actualizar el perfil. $sugerenciaReintentar';
+    } finally {
+      _estaGuardando = false;
+      if (!_descartado) notifyListeners();
+    }
   }
 
   /// Abre la cámara o la galería y guarda la foto elegida.

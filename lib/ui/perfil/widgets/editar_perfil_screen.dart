@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/obra_social.dart';
 import '../../../domain/models/paciente.dart';
 import '../../core/formato.dart';
-import '../../core/mensajes_error.dart';
+import '../view_models/datos_formulario_perfil.dart';
 import '../view_models/perfil_view_model.dart';
 import 'formulario_perfil.dart';
 import 'limites_fecha_nacimiento.dart';
 
+/// Pantalla para editar los datos del perfil del paciente.
+///
+/// Solo maneja los campos del formulario; armar y guardar el perfil es
+/// trabajo de [PerfilViewModel].
 class EditarPerfilScreen extends StatefulWidget {
   final String uid;
 
@@ -36,7 +39,6 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
 
   late String _obraSocialSeleccionada;
   DateTime? _fechaSeleccionada;
-  bool _estaGuardando = false;
 
   @override
   void initState() {
@@ -49,10 +51,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
     _numeroAfiliadoController =
         TextEditingController(text: paciente.numeroAfiliado ?? '');
 
-    final obraSocial = paciente.obraSocial ?? obraSocialParticular;
-    _obraSocialSeleccionada = obrasSocialesDisponibles.contains(obraSocial)
-        ? obraSocial
-        : obraSocialParticular;
+    _obraSocialSeleccionada = widget.viewModel.obraSocialParaEditar(paciente);
 
     _fechaSeleccionada = paciente.fechaNacimiento;
     final fecha = _fechaSeleccionada;
@@ -88,47 +87,33 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
     }
   }
 
-  void _guardarCambios(BuildContext context) async {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _estaGuardando = true);
+  Future<void> _guardarCambios() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-      try {
-        await widget.viewModel.actualizarPerfil(
-          widget.uid,
-          widget.paciente.copyWith(
-            nombre: _nombreController.text.trim(),
-            apellido: _apellidoController.text.trim(),
-            dni: _dniController.text.trim(),
-            // Si no se eligió otra fecha, copyWith conserva la anterior.
-            fechaNacimiento: _fechaSeleccionada,
-            telefono: _telefonoController.text.trim(),
-            obraSocial: _obraSocialSeleccionada,
-            numeroAfiliado: _obraSocialSeleccionada == obraSocialParticular
-                ? ''
-                : _numeroAfiliadoController.text.trim(),
-          ),
-        );
+    final error = await widget.viewModel.guardarCambios(
+      widget.uid,
+      widget.paciente,
+      DatosFormularioPerfil(
+        nombre: _nombreController.text,
+        apellido: _apellidoController.text,
+        dni: _dniController.text,
+        fechaNacimiento: _fechaSeleccionada,
+        telefono: _telefonoController.text,
+        obraSocial: _obraSocialSeleccionada,
+        numeroAfiliado: _numeroAfiliadoController.text,
+      ),
+    );
+    if (!mounted) return;
 
-        if (context.mounted) {
-          Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Perfil actualizado correctamente')),
-          );
-        }
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'No se pudo actualizar el perfil. $sugerenciaReintentar',
-              ),
-            ),
-          );
-        }
-      } finally {
-        if (mounted) setState(() => _estaGuardando = false);
-      }
+    final mensajero = ScaffoldMessenger.of(context);
+    if (error != null) {
+      mensajero.showSnackBar(SnackBar(content: Text(error)));
+      return;
     }
+    Navigator.pop(context);
+    mensajero.showSnackBar(
+      const SnackBar(content: Text('Perfil actualizado correctamente')),
+    );
   }
 
   @override
@@ -139,24 +124,27 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
         padding: const EdgeInsets.all(24.0),
         child: Center(
           child: SingleChildScrollView(
-            child: FormularioPerfil(
-              formKey: _formKey,
-              nombreController: _nombreController,
-              apellidoController: _apellidoController,
-              dniController: _dniController,
-              fechaNacimientoController: _fechaNacimientoController,
-              telefonoController: _telefonoController,
-              obraSocialValue: _obraSocialSeleccionada,
-              onObraSocialChanged: (nuevoValor) {
-                if (nuevoValor != null) {
-                  setState(() => _obraSocialSeleccionada = nuevoValor);
-                }
-              },
-              numeroAfiliadoController: _numeroAfiliadoController,
-              onTapFecha: () => _seleccionarFecha(context),
-              onGuardar: () => _guardarCambios(context),
-              estaGuardando: _estaGuardando,
-              textoBoton: 'Guardar Cambios',
+            child: ListenableBuilder(
+              listenable: widget.viewModel,
+              builder: (context, _) => FormularioPerfil(
+                formKey: _formKey,
+                nombreController: _nombreController,
+                apellidoController: _apellidoController,
+                dniController: _dniController,
+                fechaNacimientoController: _fechaNacimientoController,
+                telefonoController: _telefonoController,
+                obraSocialValue: _obraSocialSeleccionada,
+                onObraSocialChanged: (nuevoValor) {
+                  if (nuevoValor != null) {
+                    setState(() => _obraSocialSeleccionada = nuevoValor);
+                  }
+                },
+                numeroAfiliadoController: _numeroAfiliadoController,
+                onTapFecha: () => _seleccionarFecha(context),
+                onGuardar: _guardarCambios,
+                estaGuardando: widget.viewModel.estaGuardando,
+                textoBoton: 'Guardar Cambios',
+              ),
             ),
           ),
         ),
