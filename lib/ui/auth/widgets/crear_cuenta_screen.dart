@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/estado_carga.dart';
+import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
 
 class CrearCuentaScreen extends StatefulWidget {
@@ -14,8 +15,6 @@ class CrearCuentaScreen extends StatefulWidget {
 }
 
 class _CrearCuentaScreenState extends State<CrearCuentaScreen> {
-  static const _longitudMinimaContrasena = 8;
-
   final _formKey = GlobalKey<FormState>();
   final _nombreController = TextEditingController();
   final _apellidoController = TextEditingController();
@@ -60,9 +59,8 @@ class _CrearCuentaScreenState extends State<CrearCuentaScreen> {
     if (valor == null || valor.isEmpty) {
       return 'Ingrese su contraseña';
     }
-    if (valor.length < _longitudMinimaContrasena) {
-      return 'Debe tener al menos 8 caracteres';
-    }
+    final errorDeLongitud = validarLongitudContrasena(valor);
+    if (errorDeLongitud != null) return errorDeLongitud;
     if (!valor.contains(RegExp(r'[a-zA-Z]'))) {
       return 'Debe contener al menos una letra';
     }
