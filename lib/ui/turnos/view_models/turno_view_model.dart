@@ -40,6 +40,10 @@ class TurnoViewModel extends ChangeNotifier {
   bool _guardando = false;
   String? _error;
 
+  /// Si ya se llamó a [dispose]. Una carga o un guardado que termina después
+  /// no debe avisar a la pantalla.
+  bool _descartado = false;
+
   EstadoCarga get estado => _estado;
   String? get especialidadSeleccionada => _especialidadSeleccionada;
   String? get profesionalSeleccionado => _profesionalSeleccionado;
@@ -124,6 +128,7 @@ class TurnoViewModel extends ChangeNotifier {
       _estado = EstadoCarga.error;
     }
 
+    if (_descartado) return;
     notifyListeners();
   }
 
@@ -142,7 +147,7 @@ class TurnoViewModel extends ChangeNotifier {
     _horarioSeleccionado = null;
     _error = null;
     await _cargarHorarios();
-    notifyListeners();
+    if (!_descartado) notifyListeners();
     guardarBorrador();
   }
 
@@ -151,7 +156,7 @@ class TurnoViewModel extends ChangeNotifier {
     _horarioSeleccionado = null;
     _error = null;
     await _cargarHorarios();
-    notifyListeners();
+    if (!_descartado) notifyListeners();
     guardarBorrador();
   }
 
@@ -210,7 +215,7 @@ class TurnoViewModel extends ChangeNotifier {
       return null;
     } finally {
       _guardando = false;
-      notifyListeners();
+      if (!_descartado) notifyListeners();
     }
 
     await _programarRecordatorio(turnoGuardado);
@@ -282,6 +287,9 @@ class TurnoViewModel extends ChangeNotifier {
 
   /// Pide al repositorio los horarios libres del profesional en la fecha.
   Future<void> _cargarHorarios() async {
+    // Puede llamarse después de un await en confirmar().
+    if (_descartado) return;
+
     if (_profesionalSeleccionado == null || _fechaSeleccionada == null) {
       _horariosDisponibles = [];
       notifyListeners();
@@ -301,7 +309,13 @@ class TurnoViewModel extends ChangeNotifier {
       _error = 'No se pudieron cargar los horarios.';
     } finally {
       _cargandoHorarios = false;
-      notifyListeners();
+      if (!_descartado) notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
   }
 }

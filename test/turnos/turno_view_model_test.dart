@@ -493,4 +493,51 @@ void main() {
       conError.dispose();
     });
   });
+
+  group('descarte', () {
+    late TurnoViewModel descartado;
+
+    setUp(() {
+      descartado = TurnoViewModel(
+        repositorio: repositorio,
+        borradorRepository: FakeBorradorRepository(),
+        recordatorioRepository: recordatorios,
+        busDeEventos: busDeEventos,
+      );
+    });
+
+    test('si se descarta antes de terminar de cargar, no avisa a nadie',
+        () async {
+      final carga = descartado.cargar();
+      descartado.dispose();
+
+      await expectLater(carga, completes);
+    });
+
+    test('si se descarta antes de traer los horarios, no avisa a nadie',
+        () async {
+      await descartado.cargar();
+      descartado.seleccionarEspecialidad('Cardiología');
+      await descartado.seleccionarProfesional('Dr. Juan Pérez');
+
+      final seleccion = descartado.seleccionarFecha(fecha);
+      descartado.dispose();
+
+      await expectLater(seleccion, completes);
+    });
+
+    test('si se descarta antes de terminar de confirmar, no avisa a nadie',
+        () async {
+      await descartado.cargar();
+      descartado.seleccionarEspecialidad('Cardiología');
+      await descartado.seleccionarProfesional('Dr. Juan Pérez');
+      await descartado.seleccionarFecha(fecha);
+      descartado.seleccionarHorario('08:40');
+
+      final confirmacion = descartado.confirmar(paciente);
+      descartado.dispose();
+
+      await expectLater(confirmacion, completion(isNotNull));
+    });
+  });
 }
