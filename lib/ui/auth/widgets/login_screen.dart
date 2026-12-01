@@ -8,6 +8,9 @@ import '../view_models/recuperar_contrasena_view_model.dart';
 import 'crear_cuenta_screen.dart';
 import 'recuperar_contrasena_screen.dart';
 
+/// Pantalla de inicio de sesión con correo y contraseña o con Google.
+///
+/// Desde acá se abren Crear cuenta y Recuperar contraseña.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,

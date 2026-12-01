@@ -6,6 +6,11 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+/// Programa, cancela y recibe los toques de las notificaciones locales de
+/// recordatorio de turnos, con flutter_local_notifications.
+///
+/// Es una instancia única (singleton) porque el plugin se inicializa una
+/// sola vez en `main.dart` y los toques llegan por un único stream.
 class NotificacionesService {
   static const _idCanal = 'recordatorios_turnos';
   static const _nombreCanal = 'Recordatorios de turnos';

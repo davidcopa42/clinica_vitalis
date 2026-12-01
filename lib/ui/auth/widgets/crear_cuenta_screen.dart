@@ -4,6 +4,7 @@ import '../../core/estado_carga.dart';
 import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
 
+/// Pantalla para registrarse con nombre, apellido, correo y contraseña.
 class CrearCuentaScreen extends StatefulWidget {
   const CrearCuentaScreen({super.key, required this.viewModel});
 

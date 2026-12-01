@@ -6,10 +6,11 @@ abstract class ConectividadService {
   Future<bool> hayRed();
 }
 
-/// Implementación usando el plugin connectivity_plus
+/// Si alguna de las conexiones del teléfono (wifi, datos, etc.) está activa.
 bool _hayAlgunaRed(List<ConnectivityResult> resultados) =>
     resultados.any((resultado) => resultado != ConnectivityResult.none);
 
+/// Implementación de [ConectividadService] con el plugin connectivity_plus.
 class ConectividadConPlus implements ConectividadService {
   final Connectivity _connectivity = Connectivity();
 

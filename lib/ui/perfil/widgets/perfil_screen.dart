@@ -7,6 +7,8 @@ import 'editar_perfil_screen.dart';
 import 'fila_dato_perfil.dart';
 import 'selector_origen_foto.dart';
 
+/// Pantalla Mi perfil: muestra los datos del paciente y deja cambiar la
+/// foto, editar el perfil y cerrar sesión.
 class PerfilScreen extends StatefulWidget {
   final String uid;
   final PerfilViewModel viewModel;

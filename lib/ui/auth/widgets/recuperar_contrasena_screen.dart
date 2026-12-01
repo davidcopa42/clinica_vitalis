@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/duraciones.dart';
 import '../view_models/recuperar_contrasena_view_model.dart';
 
+/// Pantalla para pedir el enlace de recuperación de contraseña por correo.
 class RecuperarContrasenaScreen extends StatefulWidget {
   const RecuperarContrasenaScreen({super.key, required this.viewModel});
 

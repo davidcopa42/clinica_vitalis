@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../view_models/verificar_correo_view_model.dart';
 
+/// Pantalla que pide verificar el correo antes de entrar a la app.
+///
+/// Comprueba la verificación sola cada tanto y deja reenviar el correo o
+/// cerrar sesión.
 class VerificarCorreoScreen extends StatefulWidget {
   /// Lo crea y lo descarta PuertaSesion (al descartarlo se cortan los
   /// timers).

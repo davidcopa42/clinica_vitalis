@@ -5,8 +5,14 @@ import '../../../data/repositories/perfil_repository.dart';
 import '../../../domain/models/paciente.dart';
 import '../../../domain/models/usuario_autenticado.dart';
 
+/// En qué punto del ingreso está el usuario: sin sesión, con el correo sin
+/// verificar, con el perfil sin completar o listo para usar la app.
 enum EstadoSesion { sinSesion, correoSinVerificar, perfilIncompleto, lista }
 
+/// Escucha los cambios de sesión y calcula el [EstadoSesion] actual, que
+/// `PuertaSesion` usa para decidir qué pantalla mostrar.
+///
+/// Se crea en `main.dart` y vive mientras vive la app.
 class SesionViewModel extends ChangeNotifier {
   final AuthRepository _authRepo;
   final PerfilRepository _perfilRepo;

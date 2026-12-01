@@ -6,6 +6,9 @@ import 'package:clinica_vitalis/ui/turnos/widgets/formulario_turno.dart';
 import 'package:clinica_vitalis/ui/turnos/widgets/turno_confirmado_screen.dart';
 import 'package:flutter/material.dart';
 
+/// Pantalla para pedir un turno: especialidad, profesional, fecha y horario.
+///
+/// Guarda un borrador al pasar a segundo plano y refresca al volver.
 class SolicitarTurnoScreen extends StatefulWidget {
   const SolicitarTurnoScreen({
     super.key,

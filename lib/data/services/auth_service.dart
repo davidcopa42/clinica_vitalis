@@ -1,6 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+/// Habla directamente con Firebase Auth y con Google Sign-In.
+///
+/// Solo la usa `AuthRepositorioFirebase`, que traduce sus errores a
+/// mensajes para el paciente.
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();

@@ -4,6 +4,8 @@ import '../../../domain/models/paciente.dart';
 import '../../../domain/models/turno.dart';
 import '../../core/formato.dart';
 
+/// Pantalla que muestra el turno recién confirmado y ofrece activar el
+/// recordatorio de un día antes.
 class TurnoConfirmadoScreen extends StatefulWidget {
   const TurnoConfirmadoScreen({
     super.key,

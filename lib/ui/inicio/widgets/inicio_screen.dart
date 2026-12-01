@@ -18,6 +18,10 @@ import '../../turnos/widgets/solicitar_turno_screen.dart';
 import '../view_models/inicio_view_model.dart';
 import 'panel_inicio.dart';
 
+/// Pantalla principal una vez lista la sesión, con la barra de navegación
+/// inferior entre Inicio, Información y Perfil.
+///
+/// Abre Mis turnos cuando el paciente tocó un recordatorio.
 class InicioScreen extends StatefulWidget {
   final Paciente paciente;
   final Dependencias dependencias;

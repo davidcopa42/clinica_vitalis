@@ -7,6 +7,8 @@ import '../view_models/completar_perfil_view_model.dart';
 import 'formulario_perfil.dart';
 import 'limites_fecha_nacimiento.dart';
 
+/// Pantalla para cargar los datos del perfil la primera vez, antes de
+/// entrar a la app.
 class CompletarPerfilScreen extends StatefulWidget {
   /// Lo crea y lo descarta PuertaSesion.
   final CompletarPerfilViewModel viewModel;
