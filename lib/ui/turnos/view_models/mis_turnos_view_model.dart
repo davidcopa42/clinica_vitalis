@@ -32,6 +32,10 @@ class MisTurnosViewModel extends ChangeNotifier {
   String? _error;
   int? _turnoCancelando;
 
+  /// Si ya se llamó a [dispose]. Una carga o cancelación que termina después
+  /// no debe avisar a la pantalla.
+  bool _descartado = false;
+
   EstadoCarga get estado => _estado;
   List<Turno> get turnos => List.unmodifiable(_turnos);
   String? get error => _error;
@@ -49,6 +53,7 @@ class MisTurnosViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _descartado = true;
     _suscripcionEventos.cancel();
     super.dispose();
   }
@@ -68,6 +73,7 @@ class MisTurnosViewModel extends ChangeNotifier {
       _error = 'No se pudieron cargar tus turnos.';
     }
 
+    if (_descartado) return;
     notifyListeners();
   }
 
@@ -90,7 +96,7 @@ class MisTurnosViewModel extends ChangeNotifier {
       return false;
     } finally {
       _turnoCancelando = null;
-      notifyListeners();
+      if (!_descartado) notifyListeners();
     }
 
     await _cancelarRecordatorio(id);
