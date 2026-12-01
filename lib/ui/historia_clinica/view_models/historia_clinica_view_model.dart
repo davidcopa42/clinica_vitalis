@@ -17,6 +17,10 @@ class HistoriaClinicaViewModel extends ChangeNotifier {
   String? _mensajeError;
   String _pacienteUid = '';
 
+  /// Si ya se llamó a [dispose]. Una carga que termina después no debe
+  /// avisar a la pantalla.
+  bool _descartado = false;
+
   EstadoCarga get estado => _estado;
 
   List<RegistroClinico> get registros => List.unmodifiable(_registros);
@@ -50,7 +54,7 @@ class HistoriaClinicaViewModel extends ChangeNotifier {
       _mensajeError = 'No se pudo cargar la historia clínica.';
       _estado = EstadoCarga.error;
     } finally {
-      notifyListeners();
+      if (!_descartado) notifyListeners();
     }
   }
 
@@ -63,5 +67,11 @@ class HistoriaClinicaViewModel extends ChangeNotifier {
   void cambiarFiltro(TipoRegistro? nuevoFiltro) {
     _filtro = nuevoFiltro;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
   }
 }

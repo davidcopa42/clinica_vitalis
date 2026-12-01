@@ -194,4 +194,27 @@ void main() {
       expect(repositorio.pacientesConsultados, isEmpty);
     });
   });
+
+  group('descarte', () {
+    test('si se descarta antes de terminar de cargar, no avisa a nadie',
+        () async {
+      final carga = viewModel.cargar('paciente-1');
+      viewModel.dispose();
+      viewModelDescartado = true;
+
+      await expectLater(carga, completes);
+    });
+
+    test('si se descarta antes de terminar de cancelar, no avisa a nadie',
+        () async {
+      await viewModel.cargar('paciente-1');
+      final turno = viewModel.turnos.first;
+
+      final cancelacion = viewModel.cancelar(turno);
+      viewModel.dispose();
+      viewModelDescartado = true;
+
+      await expectLater(cancelacion, completion(isTrue));
+    });
+  });
 }

@@ -154,4 +154,16 @@ void main() {
       );
     });
   });
+
+  group('descarte', () {
+    test('si se descarta antes de terminar de cargar, no avisa a nadie',
+        () async {
+      final descartado = HistoriaClinicaViewModel(repositorio: repositorio);
+
+      final carga = descartado.cargar('paciente-1');
+      descartado.dispose();
+
+      await expectLater(carga, completes);
+    });
+  });
 }
