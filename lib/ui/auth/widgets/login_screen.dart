@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../dependencias.dart';
 import '../../core/estado_carga.dart';
+import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
 import '../view_models/login_view_model.dart';
 import '../view_models/recuperar_contrasena_view_model.dart';
 import 'crear_cuenta_screen.dart';
 import 'recuperar_contrasena_screen.dart';
 
+/// Pantalla de inicio de sesión con correo y contraseña o con Google.
+///
+/// Desde acá se abren Crear cuenta y Recuperar contraseña.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -25,8 +29,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const _longitudMinimaContrasena = 6;
-
   final _formKey = GlobalKey<FormState>();
   final _correoController = TextEditingController();
   final _contrasenaController = TextEditingController();
@@ -146,10 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (valor == null || valor.isEmpty) {
                             return 'Por favor ingrese su contraseña';
                           }
-                          if (valor.length < _longitudMinimaContrasena) {
-                            return 'Debe tener al menos 6 caracteres';
-                          }
-                          return null;
+                          return validarLongitudContrasena(valor);
                         },
                       ),
                       const SizedBox(height: 24),

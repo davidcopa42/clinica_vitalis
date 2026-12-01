@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/obra_social.dart';
 
+/// Formulario con los datos personales del paciente y sus validaciones.
+///
+/// Lo comparten Completar perfil y Editar perfil; los controladores y el
+/// guardado los maneja cada pantalla.
 class FormularioPerfil extends StatelessWidget {
   static final _patronDni = RegExp(r'^\d{7,8}$');
   static final _patronTelefono = RegExp(r'^\d{8,15}$');

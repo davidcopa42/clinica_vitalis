@@ -6,6 +6,10 @@ import '../../../domain/models/obra_social.dart';
 import '../../../domain/models/paciente.dart';
 import '../../core/estado_carga.dart';
 
+/// Estado y lógica de la pantalla Crear cuenta.
+///
+/// Registra la cuenta con correo y contraseña, guarda el nombre visible y
+/// crea el perfil inicial del paciente.
 class CrearCuentaViewModel extends ChangeNotifier {
   CrearCuentaViewModel({
     required AuthRepository authRepository,

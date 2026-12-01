@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../view_models/conectividad_view_model.dart';
 
+/// Franja roja que aparece cuando el teléfono no tiene conexión y
+/// desaparece sola cuando vuelve.
 class AvisoSinConexion extends StatelessWidget {
   final ConectividadViewModel viewModel;
 

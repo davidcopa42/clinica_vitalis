@@ -7,6 +7,7 @@ import 'package:clinica_vitalis/data/services/bus_de_eventos.dart';
 import 'package:clinica_vitalis/domain/models/evento_de_app.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/domain/models/profesional.dart';
+import 'package:clinica_vitalis/domain/models/turno.dart';
 import 'package:clinica_vitalis/ui/core/estado_carga.dart';
 import 'package:clinica_vitalis/ui/turnos/view_models/turno_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -399,13 +400,14 @@ void main() {
   });
 
   group('recordatorio', () {
-    test('al confirmar programa el recordatorio del turno guardado', () async {
+    test('confirmar no programa el recordatorio por su cuenta', () async {
       await completarFormulario();
 
       final turno = await viewModel.confirmar(paciente);
 
-      expect(recordatorios.turnosProgramados.single.id, turno!.id);
-      expect(recordatorios.turnosProgramados.single.horario, '08:40');
+      expect(turno, isNotNull);
+      expect(recordatorios.turnosProgramados, isEmpty);
+      expect(recordatorios.permisosPedidos, 0);
     });
 
     test('si no se guarda el turno no se programa recordatorio', () async {
@@ -422,41 +424,48 @@ void main() {
 
       expect(recordatorios.turnosProgramados, isEmpty);
     });
-
-    test(
-        'si falla el recordatorio igual devuelve el turno guardado, '
-        'sin borrador y con el evento publicado', () async {
-      await completarFormulario();
-      recordatorios.errorAlProgramar = Exception('sin permiso');
-
-      final turno = await viewModel.confirmar(paciente);
-      await pumpEventQueue();
-
-      expect(turno, isNotNull);
-      expect(turno!.id, isNotNull);
-      expect(recordatorios.turnosProgramados, [turno]);
-      expect(repositorio.turnosGuardados, hasLength(1));
-      expect(viewModel.guardando, isFalse);
-      expect(viewModel.error, isNull);
-      final preferencias = await SharedPreferences.getInstance();
-      expect(preferencias.containsKey('borrador_horario'), isFalse);
-      expect(eventosPublicados, hasLength(1));
-    });
   });
 
   group('activarAvisos', () {
-    test('con permiso confirma que va a avisar', () async {
-      final aviso = await viewModel.activarAvisos();
+    // El turno es el 15/03/2030 a las 08:40.
+    final turno = Turno(
+      id: 100,
+      pacienteUid: 'paciente-1',
+      especialidad: 'Cardiología',
+      profesional: 'Dr. Juan Pérez',
+      fecha: fecha,
+      horario: '08:40',
+    );
+
+    /// Crea un ViewModel que cree que ahora es [ahora].
+    TurnoViewModel viewModelConReloj(DateTime ahora) {
+      final conReloj = TurnoViewModel(
+        repositorio: repositorio,
+        borradorRepository: FakeBorradorRepository(),
+        recordatorioRepository: recordatorios,
+        busDeEventos: busDeEventos,
+        ahora: () => ahora,
+      );
+      addTearDown(conReloj.dispose);
+      return conReloj;
+    }
+
+    test('con permiso programa el recordatorio y confirma que va a avisar',
+        () async {
+      final aviso = await viewModel.activarAvisos(turno);
 
       expect(recordatorios.permisosPedidos, 1);
+      expect(recordatorios.turnosProgramados, [turno]);
       expect(aviso, 'Listo, te avisamos un día antes del turno.');
     });
 
-    test('sin permiso explica que igual puede ver el turno', () async {
+    test('sin permiso no programa nada y explica que igual puede ver el turno',
+        () async {
       recordatorios.permisoOtorgado = false;
 
-      final aviso = await viewModel.activarAvisos();
+      final aviso = await viewModel.activarAvisos(turno);
 
+      expect(recordatorios.turnosProgramados, isEmpty);
       expect(
         aviso,
         'Sin permiso no podemos avisarte. '
@@ -467,9 +476,55 @@ void main() {
     test('si pedir el permiso falla lo trata como negado', () async {
       recordatorios.errorAlPedirPermiso = Exception('sin plugin');
 
-      final aviso = await viewModel.activarAvisos();
+      final aviso = await viewModel.activarAvisos(turno);
 
+      expect(recordatorios.turnosProgramados, isEmpty);
       expect(aviso, startsWith('Sin permiso no podemos avisarte.'));
+    });
+
+    test('si falla programar el recordatorio no dice que va a avisar',
+        () async {
+      recordatorios.errorAlProgramar = Exception('sin alarmas');
+
+      final aviso = await viewModel.activarAvisos(turno);
+
+      expect(
+        aviso,
+        'No pudimos programar el aviso. '
+        'Igual podés ver el turno en Mis turnos.',
+      );
+    });
+
+    test('si faltan menos de 24 horas no pide permiso y lo explica', () async {
+      final conReloj = viewModelConReloj(DateTime(2030, 3, 14, 20));
+
+      final aviso = await conReloj.activarAvisos(turno);
+
+      expect(recordatorios.permisosPedidos, 0);
+      expect(recordatorios.turnosProgramados, isEmpty);
+      expect(
+        aviso,
+        'Tu turno es en menos de 24 horas, así que no podemos avisarte '
+        'un día antes. Lo podés ver en Mis turnos.',
+      );
+    });
+
+    test('si faltan justo 24 horas tampoco programa el recordatorio', () async {
+      final conReloj = viewModelConReloj(DateTime(2030, 3, 14, 8, 40));
+
+      final aviso = await conReloj.activarAvisos(turno);
+
+      expect(recordatorios.turnosProgramados, isEmpty);
+      expect(aviso, startsWith('Tu turno es en menos de 24 horas'));
+    });
+
+    test('si faltan 24 horas y un minuto programa el recordatorio', () async {
+      final conReloj = viewModelConReloj(DateTime(2030, 3, 14, 8, 39));
+
+      final aviso = await conReloj.activarAvisos(turno);
+
+      expect(recordatorios.turnosProgramados, [turno]);
+      expect(aviso, 'Listo, te avisamos un día antes del turno.');
     });
   });
 

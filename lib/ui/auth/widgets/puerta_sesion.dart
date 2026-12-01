@@ -16,6 +16,10 @@ import 'verificar_correo_screen.dart';
 /// Lo que la puerta muestra en cada momento.
 enum _Pantalla { cargando, login, verificarCorreo, completarPerfil, inicio }
 
+/// Primera pantalla de la app: según el estado de [SesionViewModel] muestra
+/// el login, la verificación de correo, completar perfil o el inicio.
+///
+/// Crea y descarta los ViewModels de cada una de esas pantallas.
 class PuertaSesion extends StatefulWidget {
   const PuertaSesion({
     super.key,

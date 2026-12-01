@@ -4,6 +4,8 @@ import '../../../domain/models/paciente.dart';
 import '../../../domain/models/turno.dart';
 import '../../core/formato.dart';
 
+/// Pantalla que muestra el turno recién confirmado y ofrece activar el
+/// recordatorio de un día antes.
 class TurnoConfirmadoScreen extends StatefulWidget {
   const TurnoConfirmadoScreen({
     super.key,
@@ -15,7 +17,8 @@ class TurnoConfirmadoScreen extends StatefulWidget {
   final Paciente paciente;
   final Turno turno;
 
-  /// Pide el permiso de recordatorios y devuelve el aviso para mostrar.
+  /// Programa el recordatorio del turno (pidiendo el permiso si hace falta)
+  /// y devuelve el aviso para mostrar.
   final Future<String> Function() alActivarAvisos;
 
   @override
@@ -51,8 +54,9 @@ class _TurnoConfirmadoScreenState extends State<TurnoConfirmadoScreen>
     super.dispose();
   }
 
-  /// Pide el permiso en contexto, cuando el paciente entiende para qué
-  /// sirve. Si lo niega, la app sigue funcionando.
+  /// Activa el recordatorio solo si el paciente lo pide. El permiso se pide
+  /// en contexto, cuando entiende para qué sirve; si lo niega, la app sigue
+  /// funcionando.
   Future<void> _activarAvisos() async {
     final aviso = await widget.alActivarAvisos();
     if (!mounted) return;

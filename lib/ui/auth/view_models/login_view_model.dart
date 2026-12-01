@@ -5,6 +5,10 @@ import '../../../data/repositories/perfil_repository.dart';
 import '../../../domain/models/paciente.dart';
 import '../../core/estado_carga.dart';
 
+/// Estado y lógica de la pantalla de inicio de sesión.
+///
+/// Inicia sesión con correo y contraseña o con Google; con Google, si la
+/// cuenta es nueva, le crea el perfil inicial.
 class LoginViewModel extends ChangeNotifier {
   /// Nombre del perfil cuando la cuenta de Google no informa uno.
   static const _nombrePorDefecto = 'Sin nombre';

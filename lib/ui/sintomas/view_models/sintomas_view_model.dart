@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/borrador_repository.dart';
 import '../../../domain/models/borrador_sintomas.dart';
 
+/// Estado y lógica de la pantalla Síntomas.
+///
+/// Guarda un borrador con cada cambio, lo recupera al volver y detecta los
+/// signos de alarma para recomendar la guardia.
 class SintomasViewModel extends ChangeNotifier {
   SintomasViewModel({required BorradorRepository borradorRepository})
       : _borradorRepository = borradorRepository {
