@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/campo_contrasena.dart';
 import '../../core/estado_carga.dart';
 import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
@@ -137,25 +138,15 @@ class _CrearCuentaScreenState extends State<CrearCuentaScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      TextFormField(
+                      CampoContrasena(
                         controller: _contrasenaController,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Contraseña',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.lock),
-                        ),
                         validator: _validarContrasena,
                       ),
                       const SizedBox(height: 16),
-                      TextFormField(
+                      CampoContrasena(
                         controller: _confirmarContrasenaController,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Repetir contraseña',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.lock_outline),
-                        ),
+                        etiqueta: 'Repetir contraseña',
+                        icono: Icons.lock_outline,
                         validator: (valor) {
                           if (valor == null || valor.isEmpty) {
                             return 'Confirme su contraseña';
