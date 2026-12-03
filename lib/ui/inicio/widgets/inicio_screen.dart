@@ -207,37 +207,67 @@ class _InicioScreenState extends State<InicioScreen> {
         ),
       ),
       const InformacionScreen(),
-      PerfilScreen(
-        uid: widget.paciente.uid,
-        viewModel: _perfilViewModel,
-        capacidades: widget.dependencias.capacidades,
-      ),
     ];
+    final pantalla = pantallas[_indiceSeleccionado];
+
+    // Con el celular girado la altura es escasa: la navegación pasa al
+    // costado izquierdo para no quitarle espacio al contenido.
+    final enHorizontal =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    if (enHorizontal) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: _indiceSeleccionado,
+                onDestinationSelected: _seleccionarPestana,
+                labelType: NavigationRailLabelType.all,
+                destinations: [
+                  for (final destino in _destinos)
+                    NavigationRailDestination(
+                      icon: Icon(destino.icono),
+                      label: Text(destino.etiqueta),
+                    ),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: pantalla),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
-      body: pantallas[_indiceSeleccionado],
+      body: pantalla,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _indiceSeleccionado,
-        onDestinationSelected: (indice) {
-          setState(() {
-            _indiceSeleccionado = indice;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home),
-            label: 'Inicio',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.info_outline),
-            label: 'Información',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
+        onDestinationSelected: _seleccionarPestana,
+        destinations: [
+          for (final destino in _destinos)
+            NavigationDestination(
+              icon: Icon(destino.icono),
+              label: destino.etiqueta,
+            ),
         ],
       ),
     );
   }
+
+  void _seleccionarPestana(int indice) {
+    setState(() => _indiceSeleccionado = indice);
+  }
 }
+
+/// Pestañas de la navegación principal, en el mismo orden que las
+/// pantallas de [_InicioScreenState.build].
+///
+/// Mi perfil no es una pestaña: se abre desde el avatar de la barra
+/// superior.
+const _destinos = [
+  (icono: Icons.home, etiqueta: 'Inicio'),
+  (icono: Icons.info_outline, etiqueta: 'Información'),
+];
