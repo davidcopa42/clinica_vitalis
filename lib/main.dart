@@ -20,6 +20,8 @@ import 'data/services/perfil_service.dart';
 import 'data/services/tareas_background_service.dart';
 import 'dependencias.dart';
 import 'firebase_options.dart';
+import 'plataforma/capacidades.dart';
+import 'plataforma/politicas.dart';
 import 'ui/auth/view_models/sesion_view_model.dart';
 import 'ui/auth/widgets/puerta_sesion.dart';
 
@@ -33,11 +35,17 @@ void main() async {
   final notificacionesService = NotificacionesService();
   await notificacionesService.inicializar();
 
-  try {
-    await TareasBackgroundService().inicializar(despacharTareas);
-  } catch (_) {
-    // La limpieza de turnos vencidos no es imprescindible: si WorkManager
-    // falla, la app abre igual.
+  // Acá, y solo acá, se eligen las Capacidades y Politicas verdaderas.
+  const capacidades = Capacidades();
+  const politicas = Politicas();
+
+  if (capacidades.admiteTareasPeriodicas) {
+    try {
+      await TareasBackgroundService().inicializar(despacharTareas);
+    } catch (_) {
+      // La limpieza de turnos vencidos no es imprescindible: si WorkManager
+      // falla, la app abre igual.
+    }
   }
 
   // Repositorios: reciben sus servicios por constructor.
@@ -59,6 +67,8 @@ void main() async {
       fotoPerfilService: FotoPerfilService(),
     ),
     busDeEventos: BusDeEventos(),
+    capacidades: capacidades,
+    politicas: politicas,
   );
 
   // ViewModel que vive mientras vive la app.

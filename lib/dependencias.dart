@@ -7,8 +7,11 @@ import 'data/repositories/perfil_repository.dart';
 import 'data/repositories/recordatorio_repository.dart';
 import 'data/repositories/turno_repository.dart';
 import 'data/services/bus_de_eventos.dart';
+import 'plataforma/capacidades.dart';
+import 'plataforma/politicas.dart';
 
-/// Repositorios y bus de eventos compartidos por toda la app.
+/// Repositorios, bus de eventos, capacidades y políticas compartidos por
+/// toda la app.
 ///
 /// Se arma una sola vez en `main.dart` y baja por constructor a quien
 /// tenga que crear ViewModels. Expone solo contratos, nunca
@@ -24,6 +27,8 @@ class Dependencias {
     required this.conectividadRepository,
     required this.fotoPerfilRepository,
     required this.busDeEventos,
+    required this.capacidades,
+    required this.politicas,
   });
 
   final AuthRepository authRepository;
@@ -35,4 +40,11 @@ class Dependencias {
   final ConectividadRepository conectividadRepository;
   final FotoPerfilRepository fotoPerfilRepository;
   final BusDeEventos busDeEventos;
+
+  /// Lo que el dispositivo puede hacer (cámara, recordatorios, tareas en
+  /// segundo plano).
+  final Capacidades capacidades;
+
+  /// Lo que la app debe hacer en cada plataforma (reglas de las tiendas).
+  final Politicas politicas;
 }

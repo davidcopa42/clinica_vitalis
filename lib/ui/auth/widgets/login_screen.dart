@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../dependencias.dart';
+import '../../../plataforma/politicas.dart';
 import '../../core/estado_carga.dart';
 import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
@@ -16,6 +17,7 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.viewModel,
     required this.dependencias,
+    required this.politicas,
   });
 
   /// Lo crea y lo descarta PuertaSesion.
@@ -23,6 +25,9 @@ class LoginScreen extends StatefulWidget {
 
   /// Para armar los ViewModels de las pantallas que se abren desde acá.
   final Dependencias dependencias;
+
+  /// Decide si se ofrece el ingreso con Google en esta plataforma.
+  final Politicas politicas;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -175,19 +180,22 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: OutlinedButton.icon(
-                          onPressed: estaCargando ? null : _intentarLoginGoogle,
-                          icon: const Icon(Icons.g_mobiledata, size: 32),
-                          label: const Text(
-                            'Continuar con Google',
-                            style: TextStyle(fontSize: 16),
+                      if (widget.politicas.muestraIngresoConGoogle) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 50,
+                          child: OutlinedButton.icon(
+                            onPressed:
+                                estaCargando ? null : _intentarLoginGoogle,
+                            icon: const Icon(Icons.g_mobiledata, size: 32),
+                            label: const Text(
+                              'Continuar con Google',
+                              style: TextStyle(fontSize: 16),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 16),
                       TextButton(
                         onPressed:

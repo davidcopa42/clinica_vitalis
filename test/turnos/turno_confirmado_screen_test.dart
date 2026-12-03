@@ -82,4 +82,20 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('sin recordatorios no ofrece el boton de avisos', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TurnoConfirmadoScreen(
+          paciente: paciente,
+          turno: turno,
+          alActivarAvisos: null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Avisarme un día antes'), findsNothing);
+    expect(find.text('Volver al inicio'), findsOneWidget);
+  });
 }

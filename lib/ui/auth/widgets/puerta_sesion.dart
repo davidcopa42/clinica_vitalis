@@ -184,6 +184,7 @@ class _PuertaSesionState extends State<PuertaSesion> {
             return LoginScreen(
               viewModel: _loginViewModel!,
               dependencias: widget.dependencias,
+              politicas: widget.dependencias.politicas,
             );
 
           case _Pantalla.verificarCorreo:

@@ -19,7 +19,10 @@ class TurnoConfirmadoScreen extends StatefulWidget {
 
   /// Programa el recordatorio del turno (pidiendo el permiso si hace falta)
   /// y devuelve el aviso para mostrar.
-  final Future<String> Function() alActivarAvisos;
+  ///
+  /// Null si el dispositivo no admite recordatorios: entonces no se ofrece
+  /// el botón "Avisarme un día antes".
+  final Future<String> Function()? alActivarAvisos;
 
   @override
   State<TurnoConfirmadoScreen> createState() => _TurnoConfirmadoScreenState();
@@ -57,8 +60,8 @@ class _TurnoConfirmadoScreenState extends State<TurnoConfirmadoScreen>
   /// Activa el recordatorio solo si el paciente lo pide. El permiso se pide
   /// en contexto, cuando entiende para qué sirve; si lo niega, la app sigue
   /// funcionando.
-  Future<void> _activarAvisos() async {
-    final aviso = await widget.alActivarAvisos();
+  Future<void> _activarAvisos(Future<String> Function() alActivarAvisos) async {
+    final aviso = await alActivarAvisos();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(aviso)));
   }
@@ -186,15 +189,17 @@ class _TurnoConfirmadoScreenState extends State<TurnoConfirmadoScreen>
                 ),
               ),
               const SizedBox(height: 25),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _activarAvisos,
-                  icon: const Icon(Icons.notifications_active),
-                  label: const Text('Avisarme un día antes'),
+              if (widget.alActivarAvisos case final alActivarAvisos?) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _activarAvisos(alActivarAvisos),
+                    icon: const Icon(Icons.notifications_active),
+                    label: const Text('Avisarme un día antes'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(

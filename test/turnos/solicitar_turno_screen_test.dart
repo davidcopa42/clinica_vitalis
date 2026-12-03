@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_recordatorio_repository.dart';
 import '../fakes/fake_turno_repository.dart';
+import '../fakes/plataforma_falsa.dart';
 
 /// Borrador de turno fijo, configurable desde el test.
 class FakeBorradorRepository implements BorradorRepository {
@@ -82,6 +83,7 @@ void main() {
             recordatorioRepository: FakeRecordatorioRepository(),
             busDeEventos: busDeEventos,
           ),
+          capacidades: const CapacidadesFalsas(),
         ),
       ),
     );

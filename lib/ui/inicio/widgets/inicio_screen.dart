@@ -88,6 +88,7 @@ class _InicioScreenState extends State<InicioScreen> {
         builder: (context) => SolicitarTurnoScreen(
           paciente: widget.paciente,
           viewModel: viewModel,
+          capacidades: dependencias.capacidades,
         ),
       ),
     );
@@ -159,6 +160,7 @@ class _InicioScreenState extends State<InicioScreen> {
         builder: (context) => PerfilScreen(
           uid: widget.paciente.uid,
           viewModel: _perfilViewModel,
+          capacidades: widget.dependencias.capacidades,
         ),
       ),
     );
@@ -208,6 +210,7 @@ class _InicioScreenState extends State<InicioScreen> {
       PerfilScreen(
         uid: widget.paciente.uid,
         viewModel: _perfilViewModel,
+        capacidades: widget.dependencias.capacidades,
       ),
     ];
 
