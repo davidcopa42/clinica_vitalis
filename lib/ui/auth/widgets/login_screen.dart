@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../dependencias.dart';
 import '../../../plataforma/politicas.dart';
+import '../../core/campo_contrasena.dart';
 import '../../core/estado_carga.dart';
 import '../../core/regla_contrasena.dart';
 import '../view_models/crear_cuenta_view_model.dart';
@@ -141,14 +142,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      TextFormField(
+                      CampoContrasena(
                         controller: _contrasenaController,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Contraseña',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.lock),
-                        ),
                         validator: (valor) {
                           if (valor == null || valor.isEmpty) {
                             return 'Por favor ingrese su contraseña';
