@@ -5,6 +5,7 @@ import 'package:clinica_vitalis/ui/informacion/widgets/informacion_screen.dart';
 import 'package:clinica_vitalis/ui/inicio/view_models/inicio_view_model.dart';
 import 'package:clinica_vitalis/ui/inicio/widgets/inicio_screen.dart';
 import 'package:clinica_vitalis/ui/perfil/view_models/perfil_view_model.dart';
+import 'package:clinica_vitalis/ui/perfil/widgets/perfil_screen.dart';
 import 'package:clinica_vitalis/ui/turnos/widgets/mis_turnos_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,10 +26,11 @@ void main() {
     WidgetTester tester,
     Paciente paciente, {
     bool recordatorioTocado = false,
+    Size tamanio = const Size(1080, 2400),
   }) async {
     // Superficie alta: el ListView no construye las tarjetas fuera de
     // pantalla y en 800x600 la ultima queda afuera.
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = tamanio;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
 
@@ -129,5 +131,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Error: Usuario no identificado'), findsOneWidget);
+  });
+
+  testWidgets('Perfil no es una pestaña: se abre desde el avatar',
+      (tester) async {
+    await mostrarInicio(tester, pacienteAna);
+
+    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(
+      find.widgetWithText(NavigationDestination, 'Perfil'),
+      findsNothing,
+    );
+
+    await tester.tap(find.byType(CircleAvatar));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PerfilScreen), findsOneWidget);
+  });
+
+  testWidgets('en vertical la navegacion esta abajo', (tester) async {
+    await mostrarInicio(tester, pacienteAna);
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+  });
+
+  group('en horizontal', () {
+    const horizontal = Size(2400, 1080);
+
+    testWidgets('la navegacion pasa al costado izquierdo', (tester) async {
+      await mostrarInicio(tester, pacienteAna, tamanio: horizontal);
+
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(tester.getTopLeft(find.byType(NavigationRail)).dx, 0);
+    });
+
+    testWidgets('la pestana Informacion funciona desde el costado',
+        (tester) async {
+      await mostrarInicio(tester, pacienteAna, tamanio: horizontal);
+
+      await tester.tap(find.text('Información'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(InformacionScreen), findsOneWidget);
+    });
   });
 }
