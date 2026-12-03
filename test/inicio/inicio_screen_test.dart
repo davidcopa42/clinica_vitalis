@@ -154,6 +154,7 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppBar), findsOneWidget);
   });
 
   group('en horizontal', () {
@@ -175,6 +176,29 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(InformacionScreen), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing);
+    });
+
+    testWidgets('oculta la barra superior', (tester) async {
+      await mostrarInicio(tester, pacienteAna, tamanio: horizontal);
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.text('Clínica Vitalis'), findsNothing);
+    });
+
+    testWidgets('el avatar de la barra lateral abre el perfil', (tester) async {
+      await mostrarInicio(tester, pacienteAna, tamanio: horizontal);
+
+      final avatarLateral = find.descendant(
+        of: find.byType(NavigationRail),
+        matching: find.byType(CircleAvatar),
+      );
+      expect(avatarLateral, findsOneWidget);
+
+      await tester.tap(avatarLateral);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PerfilScreen), findsOneWidget);
     });
   });
 }
