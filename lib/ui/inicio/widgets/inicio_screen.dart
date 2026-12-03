@@ -16,6 +16,7 @@ import '../../turnos/view_models/turno_view_model.dart';
 import '../../turnos/widgets/mis_turnos_screen.dart';
 import '../../turnos/widgets/solicitar_turno_screen.dart';
 import '../view_models/inicio_view_model.dart';
+import 'avatar_usuario.dart';
 import 'panel_inicio.dart';
 
 /// Pantalla principal una vez lista la sesión, con la barra de navegación
@@ -190,6 +191,12 @@ class _InicioScreenState extends State<InicioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Con el celular girado la altura es escasa: la navegación pasa al
+    // costado izquierdo y se oculta la barra superior para no quitarle
+    // espacio al contenido. El avatar del perfil pasa a la barra lateral.
+    final enHorizontal =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
     final List<Widget> pantallas = [
       // Se redibuja cuando cambia la foto de perfil.
       ListenableBuilder(
@@ -204,16 +211,12 @@ class _InicioScreenState extends State<InicioScreen> {
           alAbrirMisTurnos: _abrirMisTurnos,
           alRegistrarSintomas: _abrirSintomas,
           alAbrirHistoriaClinica: _abrirHistoriaClinica,
+          mostrarBarraSuperior: !enHorizontal,
         ),
       ),
-      const InformacionScreen(),
+      InformacionScreen(mostrarBarraSuperior: !enHorizontal),
     ];
     final pantalla = pantallas[_indiceSeleccionado];
-
-    // Con el celular girado la altura es escasa: la navegación pasa al
-    // costado izquierdo para no quitarle espacio al contenido.
-    final enHorizontal =
-        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     if (enHorizontal) {
       return Scaffold(
@@ -225,6 +228,7 @@ class _InicioScreenState extends State<InicioScreen> {
                 selectedIndex: _indiceSeleccionado,
                 onDestinationSelected: _seleccionarPestana,
                 labelType: NavigationRailLabelType.all,
+                leading: _avatarLateral(),
                 destinations: [
                   for (final destino in _destinos)
                     NavigationRailDestination(
@@ -257,6 +261,23 @@ class _InicioScreenState extends State<InicioScreen> {
     );
   }
 
+  /// Avatar para la barra lateral, que reemplaza al de la barra superior
+  /// cuando el celular está girado. Se redibuja cuando cambia la foto.
+  Widget _avatarLateral() {
+    return ListenableBuilder(
+      listenable: _inicioViewModel,
+      builder: (context, _) => Tooltip(
+        message: 'Mi perfil',
+        child: AvatarUsuario(
+          rutaLocal: _inicioViewModel.fotoLocal,
+          fotoUrl: _inicioViewModel.fotoParaMostrar,
+          alTocar: _abrirPerfil,
+          margen: const EdgeInsets.symmetric(vertical: 8),
+        ),
+      ),
+    );
+  }
+
   void _seleccionarPestana(int indice) {
     setState(() => _indiceSeleccionado = indice);
   }
@@ -266,7 +287,7 @@ class _InicioScreenState extends State<InicioScreen> {
 /// pantallas de [_InicioScreenState.build].
 ///
 /// Mi perfil no es una pestaña: se abre desde el avatar de la barra
-/// superior.
+/// superior, o de la barra lateral con el celular girado.
 const _destinos = [
   (icono: Icons.home, etiqueta: 'Inicio'),
   (icono: Icons.info_outline, etiqueta: 'Información'),
