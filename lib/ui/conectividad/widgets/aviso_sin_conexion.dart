@@ -26,10 +26,12 @@ class AvisoSinConexion extends StatelessWidget {
             children: [
               Icon(Icons.wifi_off, color: Colors.white, size: 18),
               SizedBox(width: 8),
-              Text(
-                'Sin conexión. Los cambios se guardarán localmente.',
-                style: TextStyle(color: Colors.white, fontSize: 13),
-              ),
+              Expanded(
+                child: Text(
+                  'Sin conexión. Los cambios se guardarán localmente.',
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              )
             ],
           ),
         );

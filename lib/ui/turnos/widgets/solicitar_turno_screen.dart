@@ -1,4 +1,5 @@
 import 'package:clinica_vitalis/domain/models/paciente.dart';
+import 'package:clinica_vitalis/plataforma/capacidades.dart';
 import 'package:clinica_vitalis/ui/core/estado_carga.dart';
 import 'package:clinica_vitalis/ui/core/mensaje_error.dart';
 import 'package:clinica_vitalis/ui/turnos/view_models/turno_view_model.dart';
@@ -14,12 +15,16 @@ class SolicitarTurnoScreen extends StatefulWidget {
     super.key,
     required this.paciente,
     required this.viewModel,
+    required this.capacidades,
   });
 
   final Paciente paciente;
 
   /// Lo crea quien abre la pantalla; la pantalla lo descarta al cerrarse.
   final TurnoViewModel viewModel;
+
+  /// Decide si Turno confirmado ofrece el recordatorio de un día antes.
+  final Capacidades capacidades;
 
   @override
   State<SolicitarTurnoScreen> createState() => _SolicitarTurnoScreenState();
@@ -76,7 +81,9 @@ class _SolicitarTurnoScreenState extends State<SolicitarTurnoScreen> {
         builder: (context) => TurnoConfirmadoScreen(
           paciente: widget.paciente,
           turno: turno,
-          alActivarAvisos: () => _viewModel.activarAvisos(turno),
+          alActivarAvisos: widget.capacidades.admiteRecordatorios
+              ? () => _viewModel.activarAvisos(turno)
+              : null,
         ),
       ),
     );

@@ -8,11 +8,14 @@ import 'package:clinica_vitalis/domain/models/borrador_sintomas.dart';
 import 'package:clinica_vitalis/domain/models/borrador_turno.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
 import 'package:clinica_vitalis/domain/models/registro_clinico.dart';
+import 'package:clinica_vitalis/plataforma/capacidades.dart';
+import 'package:clinica_vitalis/plataforma/politicas.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_foto_perfil_repository.dart';
 import 'fake_recordatorio_repository.dart';
 import 'fake_turno_repository.dart';
+import 'plataforma_falsa.dart';
 
 /// Perfil en memoria, configurable.
 class PerfilRepositoryFalso implements PerfilRepository {
@@ -69,6 +72,8 @@ Dependencias crearDependenciasFalsas({
   FakeAuthRepository? auth,
   PerfilRepositoryFalso? perfiles,
   BusDeEventos? busDeEventos,
+  Capacidades capacidades = const CapacidadesFalsas(),
+  Politicas politicas = const PoliticasFalsas(),
 }) {
   return Dependencias(
     authRepository: auth ?? FakeAuthRepository(),
@@ -80,5 +85,7 @@ Dependencias crearDependenciasFalsas({
     fotoPerfilRepository: FakeFotoPerfilRepository(),
     conectividadRepository: ConectividadRepositoryFalso(),
     busDeEventos: busDeEventos ?? BusDeEventos(),
+    capacidades: capacidades,
+    politicas: politicas,
   );
 }

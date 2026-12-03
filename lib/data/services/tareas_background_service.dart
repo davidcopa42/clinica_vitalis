@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 
 /// Nombre único de la tarea diaria que borra los turnos vencidos.
@@ -15,11 +14,9 @@ class TareasBackgroundService {
   /// [despachador] es el punto de entrada del isolate de background: tiene
   /// que ser una función de nivel superior con `@pragma('vm:entry-point')`.
   ///
-  /// Solo en Android: en iOS las tareas periódicas necesitan configurar
-  /// BGTaskScheduler en Xcode, y el proyecto todavía no lo tiene.
+  /// Llamarlo solo si `Capacidades.admiteTareasPeriodicas`: lo decide
+  /// `main.dart`.
   Future<void> inicializar(void Function() despachador) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-
     await Workmanager().initialize(despachador);
     await Workmanager().registerPeriodicTask(
       tareaLimpiarTurnosVencidos,

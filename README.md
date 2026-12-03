@@ -97,6 +97,15 @@ Otras piezas:
 - **Tareas en background**: WorkManager las ejecuta en otro isolate, que no
   comparte las instancias de la app. Su punto de entrada, `despacharTareas`,
   también vive en `main.dart` y arma ahí los repositorios que necesita.
+- **Capacidades y políticas** (`lib/plataforma/`): `Capacidades` dice lo que
+  el dispositivo *puede* hacer (`tieneCamara`, `admiteRecordatorios`,
+  `admiteTareasPeriodicas`) y `Politicas` lo que la app *debe* hacer
+  (`muestraIngresoConGoogle`, que se oculta en iOS y macOS por la regla 4.8
+  de la App Store). Se crean en `main.dart`, viajan en `Dependencias` y las
+  pantallas las reciben por constructor. No se usa `Platform.isX`: cada
+  decisión tiene un nombre y vive en un solo lugar. En los tests se
+  reemplazan por `CapacidadesFalsas`/`PoliticasFalsas`, y las reglas se
+  prueban con `debugDefaultTargetPlatformOverride`.
 
 ## Cómo correr el proyecto
 

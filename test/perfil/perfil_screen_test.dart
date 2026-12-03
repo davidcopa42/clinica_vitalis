@@ -2,6 +2,7 @@ import 'package:clinica_vitalis/data/repositories/foto_perfil_repository.dart';
 import 'package:clinica_vitalis/data/repositories/perfil_repository.dart';
 import 'package:clinica_vitalis/domain/models/origen_foto.dart';
 import 'package:clinica_vitalis/domain/models/paciente.dart';
+import 'package:clinica_vitalis/plataforma/capacidades.dart';
 import 'package:clinica_vitalis/ui/perfil/view_models/perfil_view_model.dart';
 import 'package:clinica_vitalis/ui/perfil/widgets/perfil_screen.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_foto_perfil_repository.dart';
+import '../fakes/plataforma_falsa.dart';
 
 class FakePerfilRepository implements PerfilRepository {
   FakePerfilRepository(this.paciente);
@@ -35,6 +37,7 @@ void main() {
     Paciente? paciente, {
     Size tamanioFisico = pantallaTelefono,
     FakeFotoPerfilRepository? fotos,
+    Capacidades capacidades = const CapacidadesFalsas(),
   }) async {
     tester.view.physicalSize = tamanioFisico;
     tester.view.devicePixelRatio = 3;
@@ -47,7 +50,13 @@ void main() {
     );
     addTearDown(viewModel.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: PerfilScreen(uid: 'uid-1', viewModel: viewModel)),
+      MaterialApp(
+        home: PerfilScreen(
+          uid: 'uid-1',
+          viewModel: viewModel,
+          capacidades: capacidades,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -133,6 +142,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tomar foto'), findsOneWidget);
+      expect(find.text('Elegir de la galería'), findsOneWidget);
+    });
+
+    testWidgets('sin camara solo ofrece la galeria', (tester) async {
+      await mostrarPerfil(
+        tester,
+        ana,
+        capacidades: const CapacidadesFalsas(tieneCamara: false),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Cambiar foto de perfil'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tomar foto'), findsNothing);
       expect(find.text('Elegir de la galería'), findsOneWidget);
     });
 

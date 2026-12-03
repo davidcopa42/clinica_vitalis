@@ -21,6 +21,7 @@ import '../fakes/fake_auth_repository.dart';
 import '../fakes/fake_foto_perfil_repository.dart';
 import '../fakes/fake_recordatorio_repository.dart';
 import '../fakes/fake_turno_repository.dart';
+import '../fakes/plataforma_falsa.dart';
 
 /// Perfil configurable: null, incompleto o completo.
 class FakePerfilRepository implements PerfilRepository {
@@ -111,6 +112,8 @@ void main() {
       fotoPerfilRepository: FakeFotoPerfilRepository(),
       conectividadRepository: FakeConectividadRepository(),
       busDeEventos: busDeEventos,
+      capacidades: const CapacidadesFalsas(),
+      politicas: const PoliticasFalsas(),
     );
     await tester.pumpWidget(
       MaterialApp(

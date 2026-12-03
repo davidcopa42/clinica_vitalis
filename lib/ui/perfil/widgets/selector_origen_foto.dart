@@ -9,18 +9,24 @@ class SelectorOrigenFoto {
 
   /// Muestra el menú y devuelve el origen elegido, o null si se cerró sin
   /// elegir.
-  static Future<OrigenFoto?> elegir(BuildContext context) {
+  ///
+  /// La opción "Tomar foto" aparece solo si [permiteCamara].
+  static Future<OrigenFoto?> elegir(
+    BuildContext context, {
+    required bool permiteCamara,
+  }) {
     return showModalBottomSheet<OrigenFoto>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('Tomar foto'),
-              onTap: () => Navigator.pop(context, OrigenFoto.camara),
-            ),
+            if (permiteCamara)
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: const Text('Tomar foto'),
+                onTap: () => Navigator.pop(context, OrigenFoto.camara),
+              ),
             ListTile(
               leading: const Icon(Icons.photo_library),
               title: const Text('Elegir de la galería'),

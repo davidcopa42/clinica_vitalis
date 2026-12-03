@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../plataforma/capacidades.dart';
 import '../../core/dialogo_cerrar_sesion.dart';
 import '../view_models/perfil_view_model.dart';
 import 'avatar_editable.dart';
@@ -13,7 +14,15 @@ class PerfilScreen extends StatefulWidget {
   final String uid;
   final PerfilViewModel viewModel;
 
-  const PerfilScreen({super.key, required this.uid, required this.viewModel});
+  /// Decide si se ofrece sacar la foto con la cámara.
+  final Capacidades capacidades;
+
+  const PerfilScreen({
+    super.key,
+    required this.uid,
+    required this.viewModel,
+    required this.capacidades,
+  });
 
   @override
   State<PerfilScreen> createState() => _PerfilScreenState();
@@ -41,7 +50,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
   }
 
   Future<void> _cambiarFoto() async {
-    final origen = await SelectorOrigenFoto.elegir(context);
+    final origen = await SelectorOrigenFoto.elegir(
+      context,
+      permiteCamara: widget.capacidades.tieneCamara,
+    );
     if (origen == null || !mounted) return;
 
     final error = await widget.viewModel.cambiarFoto(widget.uid, origen);
